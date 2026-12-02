@@ -90,7 +90,7 @@
     const developer = snapshot.developers.find((row) => row.id.toLowerCase() === DEVELOPER_ID && normalize(row.display_name) === normalize("Construtora Gandin")); if (!developer) throw Error("gandin_not_found");
     const developments = snapshot.developments.filter((row) => row.developer_id === developer.id); const villa = developments.find((row) => row.id.toLowerCase() === DEVELOPMENT_ID && row.display_name === DEVELOPMENT_NAME); if (!villa) throw Error("villa_de_monaco_not_found");
     const villaUnitIds = new Set(snapshot.units.filter((row) => row.development_id === villa.id).map((row) => row.id));
-    const historicalIds = [...new Set(snapshot.provenance.filter((row) => row.development_id === DEVELOPMENT_ID && row.unit_id && villaUnitIds.has(row.unit_id) && row.source_kind === SOURCE_KIND && row.source_system === SOURCE_SYSTEM && String(row.source_sha256 || "").toLowerCase() === SOURCE_SHA256).map((row) => row.unit_id))].sort();
+    const historicalIds = [...new Set(snapshot.provenance.filter((row) => (row.development_id === DEVELOPMENT_ID || row.development_id === null) && row.unit_id && villaUnitIds.has(row.unit_id) && row.source_kind === SOURCE_KIND && row.source_system === SOURCE_SYSTEM && String(row.source_sha256 || "").toLowerCase() === SOURCE_SHA256).map((row) => row.unit_id))].sort();
     if (historicalIds.length !== 46) throw Error("villa_historical_46_unproved");
     const cards = developments.map((development) => {
       const units = snapshot.units.filter((row) => row.development_id === development.id); const unitIds = new Set(units.map((row) => row.id));
