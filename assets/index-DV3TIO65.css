@@ -286,3 +286,29 @@
     bottom:124px!important;top:auto!important;
   }
 }
+
+/* v19: full viewport is the photo container, not a centred7:3 modal on leather. */
+@media(min-width:900px) and (orientation:landscape){
+  .gbv-building[data-building-view="8de75f05-1c02-4f8b-867b-e7df4a626f57"] .gbv-curation-dialog.ayppa-dialog:has(.building-full-photo--panoramic-complete){
+    position:fixed!important;inset:0!important;margin:0!important;padding:0!important;
+    width:100dvw!important;max-width:100dvw!important;height:100dvh!important;min-height:0!important;max-height:100dvh!important;
+    border:0!important;border-radius:0!important;overflow:hidden!important;
+    display:grid!important;grid-template-rows:24px 24px minmax(0,1fr)!important;
+  }
+  .gbv-building[data-building-view="8de75f05-1c02-4f8b-867b-e7df4a626f57"] .gbv-curation-dialog>.ayppa-dialog-topbar{
+    height:24px!important;min-height:24px!important;overflow:hidden!important;margin:0!important;padding:0!important;
+  }
+  .gbv-building[data-building-view="8de75f05-1c02-4f8b-867b-e7df4a626f57"] .gbv-curation-dialog>header{
+    height:24px!important;min-height:24px!important;max-height:24px!important;overflow:hidden!important;margin:0!important;padding:0 8px!important;
+  }
+  .gbv-building[data-building-view="8de75f05-1c02-4f8b-867b-e7df4a626f57"] .gbv-curation-dialog>.ayppa-dialog-body{
+    height:100%!important;min-height:0!important;max-height:none!important;padding:0!important;overflow:hidden!important;
+  }
+  .gbv-building[data-building-view="8de75f05-1c02-4f8b-867b-e7df4a626f57"] .gbv-curation-dialog .gbv-cinema-stage{
+    width:100%!important;height:100%!important;min-height:0!important;aspect-ratio:auto!important;border:0!important;
+  }
+  .gbv-building[data-building-view="8de75f05-1c02-4f8b-867b-e7df4a626f57"] .gbv-curation-dialog .building-full-photo--panoramic-complete .building-full-photo-viewport>img{
+    width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;
+    object-fit:cover!important;object-position:50% 100%!important;
+  }
+}
