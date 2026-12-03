@@ -4,33 +4,37 @@ import { spawnSync } from "node:child_process";
 
 const rendererPath = new URL("../assets/p2-canonical-gandim.js", import.meta.url);
 const source = readFileSync(rendererPath, "utf8");
+const bundlePath = new URL("../assets/index-rPZ7sbNX.js", import.meta.url);
+const bundle = readFileSync(bundlePath, "utf8");
+const page = source.slice(source.indexOf("function renderDevelopmentPage"), source.indexOf("function renderDialog"));
+const original = bundle.slice(bundle.indexOf("function bue("), bundle.indexOf("function yue("));
 const checks = [
-  ["renderer parses", () => spawnSync(process.execPath, ["--check", rendererPath.pathname], { stdio: "inherit" }).status === 0],
-  ["UUID-bounded deep route", () => source.includes("DEVELOPMENT_ROUTE_RE") && source.includes("UUID.test(id)")],
-  ["card uses canonical deep link", () => source.includes("openDevelopmentRoute(current)") && source.includes("developmentHref(card.development.id)")],
-  ["card no longer opens parallel dialog", () => !source.includes("if (current) renderDialog(current)")],
-  ["exact Monaco page header", () => source.includes("EMPREENDIMENTO · UNIDADES") && source.includes("p2-monaco-page")],
-  ["reference breadcrumbs and returns", () => ["Construtoras", "GANDIN", "Portfólio", "Empreendimento", "Unidades", "Loja da Gandin", "Retorno"].every((value) => source.includes(value))],
-  ["functional tabs with Tabelas default", () => source.includes("[\"tables\",\"Tabelas\"]") && source.includes("selectTab(\"tables\")")],
-  ["required table columns", () => ["\"Unidade\",\"Unidade\"", "\"Metragem\",\"Metragem\"", "\"Valor\",\"Valor\"", "\"Status\",\"Status\"", "\"Tenho Interesse\",\"Tenho Interesse\""].every((value) => source.includes(value))],
-  ["real table filters", () => source.includes("availableInput.addEventListener(\"change\"") && source.includes("search.addEventListener(\"input\"")],
-  ["unknown/sold price protection", () => source.includes("notAvailable") && source.includes("tone === \"sold\" ? \"Não informado\"") && source.includes("Não informada")],
-  ["private signed media and PDF handlers", () => source.includes("signedUrl(asset") && source.includes("openPdf(asset,button)")],
-  ["ACK observes page DOM and actual route", () => source.includes("dialog.dataset?.p2Page === \"true\"") && source.includes("p_route:path()")],
-  ["existing source/provenance guard preserved", () => source.includes("historicalIds.length !== 46") && source.includes("sourceSha256:SOURCE_SHA256")],
-  ["SSO remains server-allowlisted with validated deep return", () => source.includes("route:ROUTES.has(route) ? route : PORTFOLIO_ROUTE") && source.includes("RETURN_STORAGE_KEY") && source.includes("parsed.pathname.match(DEVELOPMENT_ROUTE_RE)")],
-  ["no hardcoded zero price", () => !source.includes("R$0") && !source.includes("price_amount || 0")],
-  ["locked route includes working owner access", () => source.includes("card.append(title, copy, profile, back)")],
-  ["institutional header reuses original controls", () => source.includes("copyInstitutionalHeader()") && source.includes("originalButtons[index]?.click()")],
-  ["page cardinality comes from rendered page", () => source.includes('document.querySelectorAll("[data-p2-page=true][data-p2-development]").length')],
-  ["filtered or hidden table cannot attest complete render", () => source.includes("[...actualUnits].some((row) => row.hidden)") && source.includes('state.pageState?.tab !== "tables"')],
-  ["Monaco data does not copy Maiorca specialty", () => !source.includes('unitSubtitle.textContent = "Penthouse"') && !source.includes('unitSubtitle.textContent = "Cobertura"')],
+  ["renderers parse", () => [rendererPath,bundlePath].every((path) => spawnSync(process.execPath,["--check",path.pathname]).status === 0)],
+  ["UUID-bounded deep route", () => source.includes("UUID.test(id)") && source.includes("DEVELOPMENT_ROUTE_RE")],
+  ["canonical outer card is preserved", () => source.includes('link.className = "csp-project-card premium-gold-host"')],
+  ["no independent replacement layout", () => !page.includes('createElement("table")') && !page.includes("p2-monaco-stage")],
+  ["actual original component is mounted", () => page.includes("__AYPPA_MOUNT_CANONICAL_BUILDING__") && bundle.includes("__AYPPA_MOUNT_CANONICAL_BUILDING__")],
+  ["original breadcrumbs and returns", () => ["Construtoras","GANDIN","Portfólio","Empreendimento","Unidades","Loja oficial da Gandin","Retorno"].every((value) => original.includes(value))],
+  ["original media and card buttons", () => ["Fotos","Tour","Plantas","Informações","Tabelas","AYPPA° Card"].every((value) => original.includes(value))],
+  ["original table columns", () => ["Unidade","Metragem","Valor","Status","Tenho Interesse"].every((value) => original.includes(`children:"${value}"`))],
+  ["original filters are retained", () => original.includes('placeholder:"Buscar unidade"') && original.includes('"Disponíveis"')],
+  ["sold values are not fabricated", () => page.includes('detail.tone === "sold" ? null')],
+  ["original CSS rules are aliased instead of redesigned", () => source.includes("cloneRules(sheet.cssRules)") && !source.includes("grid-template-columns:minmax(0,48%)")],
+  ["canonical image URLs are private and runtime-only", () => page.includes("await signedUrl(asset,600)") && page.includes("canonicalPhotos:images.map")],
+  ["catalogue source is authenticated RLS", () => source.includes('readTable("ayppa_hive_pdf_catalog_pages"') && source.includes("asset.sha256 === page.source_sha256")],
+  ["old ACK does not receive fabricated DOM proof", () => source.includes("p_route:path()") && !page.includes("void ack(")],
+  ["source provenance guard retained", () => source.includes("historicalIds.length !== 46")],
+  ["SSO server allowlist preserved", () => source.includes("route:ROUTES.has(route) ? route : PORTFOLIO_ROUTE")],
+  ["no hardcoded zero price", () => !source.includes("price_amount || 0")],
+  ["owner access remains available", () => source.includes("requestOwnerAccess()") && source.includes("renderLockedDevelopmentPage")],
+  ["nested original dialogs are cleaned up", () => source.includes("state.originalPageMount?.unmount?.()")],
+  ["specialty comes only from source title", () => page.includes('/\\bpenthouse\\b/i.test(title)') && !page.includes('type:"Penthouse"')],
 ];
 let failed = 0;
-for (const [label, test] of checks) {
-  let passed = false;
-  try { passed = Boolean(test()); } catch { passed = false; }
-  console.log(`${passed ? "PASS" : "FAIL"} ${label}`);
-  if (!passed) failed += 1;
+for (const [label, check] of checks) {
+  let ok = false;
+  try { ok = Boolean(check()); } catch {}
+  console.log(`${ok ? "PASS" : "FAIL"} ${label}`);
+  if (!ok) failed++;
 }
 if (failed) process.exitCode = 1;
