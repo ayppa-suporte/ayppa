@@ -278,6 +278,16 @@
     if (!page) return null;
     return { suites:details.suites, parking:details.parking, typology:details.typology, pageNumber };
   }
+  function catalogueAmenities(card) {
+    const features = (card.cataloguePages || []).flatMap((page) => {
+      const text = typeof page.text === "string" ? page.text : "";
+      const start = text.search(/área\s+total\s+de\s+lazer\s*:/i);
+      if (start < 0) return [];
+      const section = text.slice(start).split(/\n\s*APARTAMENTOS\s+TIPO\b/i)[0];
+      return section.split(/\n+/).map((line) => line.trim()).filter((line) => /^•\s*\S/.test(line)).map((line) => line.replace(/^•\s*/, ""));
+    });
+    return [...new Set(features)];
+  }
   function keepBaseRootHidden(hidden) { const root = document.getElementById("root"); if (!root) return; if (hidden) { if (!state.baseRoot) state.baseRoot = { node:root, hidden:root.hidden }; root.hidden = true; } else if (state.baseRoot?.node === root) { root.hidden = state.baseRoot.hidden; state.baseRoot = null; } }
   function removeDevelopmentPage() { state.originalPageMount?.unmount?.(); state.originalPageMount = null; state.pageRoot?.remove(); state.pageRoot = null; state.pageCardId = null; state.pageState = null; state.dialogImageObserver?.disconnect(); state.dialogImageObserver = null; keepBaseRootHidden(false); }
   function copyInstitutionalHeader() {
@@ -322,7 +332,7 @@
       const catalogue = docs.find((doc) => assetRoles(card,doc.asset).includes("document") || /catalog/i.test(doc.label));
       const table = docs.find((doc) => assetRoles(card,doc.asset).includes("price table") || doc.asset.id !== catalogue?.asset.id);
       const canonicalInformation = (card.cataloguePages || []).map((page) => ({id:`catalogue-${page.page_number}`,title:"Catálogo do empreendimento",canonicalPrivate:true,projectName:card.development.display_name,text:page.text,sourceLabel:page.sourceName,pageNumber:page.page_number,sourceUrl:urls.get(page.asset_id)}));
-      const features = (card.cataloguePages || []).flatMap((page) => page.text.split(/\n+/).map((line) => line.trim()).filter(Boolean));
+      const features = catalogueAmenities(card);
       const units = [...card.units].sort((a,b) => String(a.unit_code).localeCompare(String(b.unit_code),undefined,{numeric:true})).map((unit) => {
         const detail = unitDisplay(card,unit);
         const offer = detail.commercial?.offer_details;

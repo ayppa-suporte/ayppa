@@ -83,3 +83,11 @@ test("canonical page uses the real private address and keeps the original React 
   assert.doesNotMatch(source, /2a797f00f656257efac8b827823b3b3097412f0d36cceba2da7d6fecf2ca2a23/);
   assert.doesNotMatch(source, /a01aa673-c344-47f8-8333-c6a47b9e4d81/);
 });
+
+const catalogueAmenities = vm.runInNewContext(`(() => { ${helper}; return catalogueAmenities; })()`, {});
+
+test("amenities use only documented leisure bullets, not document titles or airport references", () => {
+  const input = { cataloguePages: [{ text: "TÍTULO DO PDF\n• Aeroporto mencionado\nÁrea total de Lazer: 100 m2\nRooftop:\n• Jardim de teste\n• Academia de teste\nAPARTAMENTOS TIPO\n04 Suítes" }] };
+  assert.deepEqual(JSON.parse(JSON.stringify(catalogueAmenities(input))), ["Jardim de teste", "Academia de teste"]);
+  assert.deepEqual(JSON.parse(JSON.stringify(catalogueAmenities({ cataloguePages: [{ text: "• Item sem seção de lazer" }] }))), []);
+});
