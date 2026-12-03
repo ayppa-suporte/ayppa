@@ -70,3 +70,8 @@
 .gbv-plan-thumb-preview img{display:block;width:100%;height:100%;object-fit:contain}
 @media(max-width:700px){.curadoria-page[data-curadoria-canonical=true] .curadoria-morf-hero{height:60dvh!important;min-height:300px!important}.gbv-table-fact{gap:4px}}
 @media(prefers-reduced-motion:reduce){.curadoria-page[data-curadoria-canonical=true] .curadoria-morf-surface>img{animation:none!important;transform:none!important}}
+
+/* Canonical catalogue readers keep the existing navy/gold skin with readable source text. */
+.gbv-information-reader--canonical .gbv-information-reader__content :is(p,li,aside){color:#f3e9d7!important}
+.gbv-information-reader--canonical .gbv-information-reader__content .gbv-information-reader__eyebrow{color:#d9bd83!important}
+.gbv-information-reader--canonical .gbv-information-reader__content .gbv-information-reader__source{color:#d4c8b1!important}
