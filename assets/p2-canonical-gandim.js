@@ -25,8 +25,8 @@
   const TABLES = ["ayppa_curated_developers", "ayppa_curated_developments", "ayppa_curated_units", "ayppa_curated_commercial_versions", "ayppa_curated_assets", "ayppa_curated_asset_links", "ayppa_curated_provenance"];
   const SELECTS = {
     ayppa_curated_developers: "id,owner_id,display_name",
-    ayppa_curated_developments: "id,owner_id,developer_id,display_name,property_type,state_code,city",
-    ayppa_curated_units: "id,owner_id,development_id,block_code,unit_code,area_m2",
+    ayppa_curated_developments: "id,owner_id,developer_id,display_name,property_type,state_code,city,private_address",
+    ayppa_curated_units: "id,owner_id,development_id,block_code,unit_code,area_m2,attributes",
     ayppa_curated_commercial_versions: "id,owner_id,development_id,unit_id,revision_no,price_amount,currency_code,availability_code,source_availability_text,offer_details,provenance_id,valid_from,valid_until",
     ayppa_curated_assets: "id,owner_id,bucket_id,storage_path,original_name,mime_type,size_bytes,asset_kind,sha256,curation_state",
     ayppa_curated_asset_links: "id,owner_id,asset_id,developer_id,development_id,unit_id,usage_role,sort_order,caption,alt_text",
@@ -264,6 +264,20 @@
     const value = tone === "sold" ? "Não informado" : commercial?.price_amount === null || commercial?.price_amount === undefined ? "Não informado" : money(commercial.price_amount, commercial.currency_code);
     return { commercial, tone, status, area, value };
   }
+  function catalogueUnitDetails(card, unit) {
+    const details = unit?.attributes?.catalogue_details;
+    if (!details || typeof details !== "object" || Array.isArray(details) || details.version !== "catalogue-unit-details-v1") return null;
+    const assetId = String(details.asset_id || ""); const sourceSha256 = String(details.source_sha256 || "").toLowerCase(); const pageNumber = details.page_number;
+    if (!UUID.test(assetId) || !SHA256.test(sourceSha256) || !Number.isSafeInteger(pageNumber) || pageNumber < 1) return null;
+    if (details.typology !== "Apartamento tipo" && details.typology !== "Penthouse") return null;
+    if (details.suites !== 4 && details.suites !== 5) return null;
+    if (details.parking !== null && details.parking !== 3) return null;
+    const citations = details.citations;
+    if (!citations || typeof citations !== "object" || Array.isArray(citations) || typeof citations.suites !== "string" || !citations.suites.trim() || (citations.parking !== null && (typeof citations.parking !== "string" || !citations.parking.trim()))) return null;
+    const page = (card.cataloguePages || []).find((item) => String(item.development_id || "") === String(card.development?.id || "") && String(item.asset_id || "") === assetId && String(item.source_sha256 || "").toLowerCase() === sourceSha256 && Number(item.page_number) === pageNumber);
+    if (!page) return null;
+    return { suites:details.suites, parking:details.parking, typology:details.typology, pageNumber };
+  }
   function keepBaseRootHidden(hidden) { const root = document.getElementById("root"); if (!root) return; if (hidden) { if (!state.baseRoot) state.baseRoot = { node:root, hidden:root.hidden }; root.hidden = true; } else if (state.baseRoot?.node === root) { root.hidden = state.baseRoot.hidden; state.baseRoot = null; } }
   function removeDevelopmentPage() { state.originalPageMount?.unmount?.(); state.originalPageMount = null; state.pageRoot?.remove(); state.pageRoot = null; state.pageCardId = null; state.pageState = null; state.dialogImageObserver?.disconnect(); state.dialogImageObserver = null; keepBaseRootHidden(false); }
   function copyInstitutionalHeader() {
@@ -313,11 +327,16 @@
         const detail = unitDisplay(card,unit);
         const offer = detail.commercial?.offer_details;
         const title = typeof offer === "string" ? offer : tx(offer?.title,"");
+        const catalogueDetails = catalogueUnitDetails(card,unit);
+        const catalogueSource = catalogueDetails ? `Catálogo · página ${catalogueDetails.pageNumber} · tipologia ${catalogueDetails.typology}` : null;
+        const suites = catalogueDetails?.suites ?? null;
+        const parking = catalogueDetails?.parking ?? null;
         const unitFields = [{label:"Unidade",value:tx(unit.unit_code)},{label:"Área privativa",value:detail.area},{label:"Situação na fonte",value:detail.status},{label:"Preço da unidade",value:detail.value}];
         if (title) unitFields.splice(1,0,{label:"Tipologia na tabela",value:title});
-        return {id:unit.id,unit:tx(unit.unit_code),tower:tx(unit.block_code,""),floor:"",area:num(unit.area_m2),suites:null,parking:null,priceBRL:detail.tone === "sold" ? null : num(detail.commercial?.price_amount),status:detail.status,basis:"Curadoria privada · tabela cadastrada",canonicalStatus:{tone:detail.tone,label:detail.status},currentTableUnit:title ? {status:detail.status,type:/\bpenthouse\b/i.test(title)?"Penthouse":title} : undefined,canonicalDetails:{unitFields,projectFields:[{label:"Empreendimento",value:card.development.display_name},{label:"Localização",value:developmentLocation(card.development)}],features,paymentFields:[],paymentNotes:[],paymentAvailable:false,unitSource:"Tabela cadastrada na Curadoria privada",projectSource:"Catálogo privado indexado no HIVE",projectSourceHref:catalogue?.source || null}};
+        if (catalogueDetails) unitFields.push({label:"Suítes",value:String(suites)},{label:"Vagas de garagem",value:parking === null ? "Não informadas no catálogo" : String(parking)},{label:"Origem catálogo",value:catalogueSource});
+        return {id:unit.id,unit:tx(unit.unit_code),tower:tx(unit.block_code,""),floor:"",area:num(unit.area_m2),suites,parking,priceBRL:detail.tone === "sold" ? null : num(detail.commercial?.price_amount),status:detail.status,basis:"Curadoria privada · tabela cadastrada",canonicalStatus:{tone:detail.tone,label:detail.status},currentTableUnit:title ? {status:detail.status,type:/\bpenthouse\b/i.test(title)?"Penthouse":title} : undefined,canonicalDetails:{unitFields,projectFields:[{label:"Empreendimento",value:card.development.display_name},{label:"Localização",value:developmentLocation(card.development)},{label:"Endereço",value:tx(card.development.private_address,"Endereço não cadastrado")}],features,paymentFields:[],paymentNotes:[],paymentAvailable:false,unitSource:catalogueSource || "Tabela cadastrada na Curadoria privada",projectSource:"Catálogo privado indexado no HIVE",projectSourceHref:catalogue?.source || null}};
       });
-      const project = {id:card.development.id,storeId:"gandim",catalogId:card.development.id,name:card.development.display_name,canonicalPrivate:true,canonicalUnits:units,canonicalPhotos:images.map((asset,index) => ({source:urls.get(asset.id),label:`${card.development.display_name} · ${displayAssetName(asset,index,"Imagem")}`,scope:"building-common",kind:"photo",assetId:asset.id})).filter((photo) => photo.source),canonicalDocuments:{catalog:catalogue ? {label:catalogue.label,source:catalogue.source}:null,plans:[],table:table?{label:table.label,source:table.source,price:true}:null},canonicalInformation,canonicalSourceError:card.catalogueReadError,city:developmentLocation(card.development),address:"",basis:"Curadoria privada autenticada · fontes do empreendimento",rows:[]};
+      const project = {id:card.development.id,storeId:"gandim",catalogId:card.development.id,name:card.development.display_name,canonicalPrivate:true,canonicalUnits:units,canonicalPhotos:images.map((asset,index) => ({source:urls.get(asset.id),label:`${card.development.display_name} · ${displayAssetName(asset,index,"Imagem")}`,scope:"building-common",kind:"photo",assetId:asset.id})).filter((photo) => photo.source),canonicalDocuments:{catalog:catalogue ? {label:catalogue.label,source:catalogue.source}:null,plans:[],table:table?{label:table.label,source:table.source,price:true}:null},canonicalInformation,canonicalSourceError:card.catalogueReadError,city:developmentLocation(card.development),address:card.development.private_address || "",basis:"Curadoria privada autenticada · fontes do empreendimento",rows:[]};
       if (typeof globalThis.__AYPPA_MOUNT_CANONICAL_BUILDING__ !== "function") throw Error("original_building_component_unavailable");
       keepBaseRootHidden(true);
       state.pageState = {tab:"tables",originalTemplate:true};
