@@ -358,14 +358,14 @@
       const url = new URL(`${state.config.url}/rest/v1/ayppa_hive_production_installations`);
       url.searchParams.set("select", "owner_id,source_version,result");
       url.searchParams.set("owner_id", `eq.${state.ownerId}`);
-      url.searchParams.set("source_version", "eq.integration-total-v1-villa-panorama-v14-media");
+      url.searchParams.set("source_version", "eq.integration-total-v1-villa-panorama-v14-final-media");
       url.searchParams.set("limit", "1"); url.searchParams.set("offset", "0");
       const response = await fetch(url, {headers:headers(state.token),cache:"no-store"});
       if (!response.ok) return null;
       const rows = await response.json();
-      if (!Array.isArray(rows) || rows.length !== 1 || rows[0].owner_id !== OWNER_ID || rows[0].source_version !== "integration-total-v1-villa-panorama-v14-media") return null;
+      if (!Array.isArray(rows) || rows.length !== 1 || rows[0].owner_id !== OWNER_ID || rows[0].source_version !== "integration-total-v1-villa-panorama-v14-final-media") return null;
       const image = rows[0].result?.panorama;
-      if (!image || image.version !== "villa-panorama-v14" || image.developmentId !== card.development.id || image.sourceAssetId !== sourceAsset.id || image.sourceSha256 !== "a82c5786688a4ebefdcf835abe3759d14a21c2c1632a01b9bb652e5a4c2d081f" || image.displayForAssetId !== "2cc9d099-dfed-44d9-8953-138a7d2a6627" || image.generatedUsingAI !== true || image.purpose !== "private_presentation_only" || image.mimeType !== "image/jpeg" || image.width !== 3136 || image.height !== 1344 || image.sha256 !== "1a3c5c0978ef7ae5d09aa0032e7cb43af8146b1191f2455d56ece37425ebb581") return null;
+      if (!image || image.version !== "villa-panorama-v14" || image.developmentId !== card.development.id || image.sourceAssetId !== sourceAsset.id || image.sourceSha256 !== "a82c5786688a4ebefdcf835abe3759d14a21c2c1632a01b9bb652e5a4c2d081f" || image.displayForAssetId !== "2cc9d099-dfed-44d9-8953-138a7d2a6627" || image.generatedUsingAI !== true || image.purpose !== "private_presentation_only" || image.mimeType !== "image/jpeg" || image.width !== 3136 || image.height !== 1344 || image.sha256 !== "935f1cb289e131a22f4a0b90b08cebba1b92fefa0186154f15a0a54de258999d") return null;
       if (typeof image.dataUri !== "string" || image.dataUri.length > 1500000 || !/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(image.dataUri)) return null;
       const bytes = Uint8Array.from(atob(image.dataUri.split(",")[1]), (character) => character.charCodeAt(0));
       if (bytes[0] !== 255 || bytes[1] !== 216) return null;
