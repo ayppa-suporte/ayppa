@@ -77,20 +77,11 @@
 .curadoria-page[data-curadoria-layout=maiorca] .curadoria-clock-language-control>.curadoria-premium-clock1951{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:50%!important;overflow:hidden;line-height:0;padding:0}
 
 
-/* v21: preserve the native shell; contain the whole photograph only when
-   the media frame is wider than its 7:3 presentation. The same sharp source
-   fills the remaining side space. No new media, blur, or image stretching. */
-.gbv-building[data-building-view="8de75f05-1c02-4f8b-867b-e7df4a626f57"] .gbv-curation-dialog .gbv-cinema-image>.building-full-photo--panoramic-complete{
-  container-type:size;container-name:monaco-photo-v21;
-}
-@container monaco-photo-v21 (min-aspect-ratio:7/3){
-  .building-full-photo-viewport{
-    background-image:var(--full-photo-source);background-size:cover;
-    background-position:center bottom;background-repeat:no-repeat;
-  }
-  .building-full-photo.building-full-photo--panoramic-complete .building-full-photo-viewport>img{
-    object-fit:contain!important;object-position:center bottom!important;
-  }
+/* v22: one native image only. Remove the v21 contain-plus-background
+   composition responsible for duplicated side scenery. Native cover/position,
+   dialog geometry and the accepted gold support key remain unchanged. */
+.gbv-building[data-building-view="8de75f05-1c02-4f8b-867b-e7df4a626f57"] .gbv-curation-dialog .gbv-cinema-image>.building-full-photo--panoramic-complete .building-full-photo-viewport{
+  background-image:none!important;
 }
 /* The CRM support surface remains navy; only the native utility key is gold. */
 .gbv-building[data-building-view="8de75f05-1c02-4f8b-867b-e7df4a626f57"] .gbv-curation-dialog .ayppa-utility-dock .ayppa-support-key.crm-support-key[data-crm-route=true]{
