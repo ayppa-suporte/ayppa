@@ -7,7 +7,7 @@ import { webcrypto } from 'node:crypto';
 const raw = readFileSync(new URL('../assets/p2-canonical-gandim.js', import.meta.url), 'utf8');
 const bootLine = '  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded",() => void boot(),{once:true}); else void boot();';
 assert.ok(raw.includes(bootLine));
-const source = raw.replace(bootLine, 'globalThis.subject = { state, ownerSessionReady, connectOwnerSessionAutomatically, requestOwnerAccess, ownerAccessFailure, syncRoute, PENDING_STORAGE_KEY, OWNER_ID, installOwnerAccessNotice };');
+const source = raw.replace(bootLine, 'globalThis.subject = { state, ensureConfig, CONFIG_ACCESS_ERROR, ownerSessionReady, connectOwnerSessionAutomatically, requestOwnerAccess, ownerAccessFailure, syncRoute, PENDING_STORAGE_KEY, OWNER_ID, installOwnerAccessNotice };');
 const origin = 'https://ayppa-portal-novo.vercel.app';
 const route = '/crm/construtoras/gandim';
 function setup({ pathname = route, pageOrigin = origin, pending } = {}) {
@@ -164,4 +164,47 @@ test('other deployments, lookalikes and non-portfolio routes cannot use the Prev
   const s = setup({ pageOrigin: previewOrigin, pathname: '/estate' });
   assert.equal(s.connectOwnerSessionAutomatically(), false);
   assert.equal(s.redirects.length, 0);
+});
+
+const publicConfig = { configured: true, url: 'https://geihhulnvqzmhzetpbnj.supabase.co', publishableKey: 'sb_publishable_test' };
+test('simultaneous startup and focus await one configuration request without poisoning owner access', async () => {
+  const s = setup();
+  s.state.config = null;
+  let resolveFetch;
+  let calls = 0;
+  s.context.fetch = () => { calls++; return new Promise(resolve => { resolveFetch = resolve; }); };
+  const first = s.syncRoute();
+  const focus = s.syncRoute();
+  assert.equal(calls, 1);
+  assert.equal(s.state.ownerAccessFeedback, null);
+  assert.equal(s.redirects.length, 0);
+  resolveFetch({ ok: true, json: async () => publicConfig });
+  await Promise.all([first, focus]);
+  await waitForRedirect(s);
+  assert.equal(calls, 1);
+  assert.equal(s.state.ownerAccessFeedback, null);
+});
+
+test('temporary configuration failure can recover on the next normal route event', async () => {
+  const s = setup();
+  s.state.config = null;
+  s.context.fetch = async () => ({ ok: false });
+  await s.syncRoute();
+  assert.equal(s.state.ownerAccessFeedback, s.CONFIG_ACCESS_ERROR);
+  assert.equal(s.redirects.length, 0);
+  s.context.fetch = async () => ({ ok: true, json: async () => publicConfig });
+  await s.syncRoute();
+  await waitForRedirect(s);
+  assert.equal(s.state.ownerAccessFeedback, null);
+});
+
+test('configuration recovery never clears an authentication rejection or starts a redirect loop', async () => {
+  const s = setup();
+  s.state.config = null;
+  s.ownerAccessFailure('Rejeição autenticada preservada');
+  s.context.fetch = async () => ({ ok: true, json: async () => publicConfig });
+  await s.syncRoute();
+  assert.equal(s.state.ownerAccessFeedback, 'Rejeição autenticada preservada');
+  assert.equal(s.redirects.length, 0);
+  assert.equal(s.state.token, null);
 });
