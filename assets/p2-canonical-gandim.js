@@ -322,6 +322,36 @@
       return [{ id:`documentary-${supplement.id}-${index}`, title:[section,label].filter(Boolean).join(" · "), canonicalPrivate:true, projectName:card.development.display_name, text:value, sourceLabel:`Fonte ${sourceId} · ${quote}`, ...(page ? {pageNumber:page} : {}) }];
     }));
   }
+  function catalogueInformationBlocks(card, urls) {
+    const pages = (card.cataloguePages || []).filter(page => typeof page.text === "string" && page.text.trim());
+    const output = [];
+    const clean = text => text.trim().replace(/[ \t]+/g," ").replace(/([^\n])\n([^\n])/g,"$1 $2");
+    const between = (text, start, end) => { const a=start.exec(text); if(!a)return ""; const rest=text.slice(a.index+a[0].length); const b=end.exec(rest); return b ? rest.slice(0,b.index).trim() : ""; };
+    const items = text => text.split(/\n\s*\n|\n(?=\s*•)/).map(clean).filter(Boolean).map(line => line.replace(/^•\s*/,""));
+    for (const page of pages) {
+      const text = page.text.replace(/\r/g,"");
+      const introduction = between(text,/Inspirado em Mônaco,/i,/CARACTERÍSTICAS\s+GERAIS/i);
+      const leisure = between(text,/Área total de Lazer\s*:/i,/\n\s*APARTAMENTOS\s+TIPO\s*\n/i);
+      const residences = between(text,/\n\s*APARTAMENTOS\s+TIPO\s*\n/i,/\n\s*LIVING\s*\n/);
+      const notice = /PRÉ-LANÇAMENTO\s+2026:[\s\S]*$/i.exec(text)?.[0]?.trim();
+      const sourceLabel = `${page.sourceName} · página ${page.page_number}`;
+      const make = (key,title,photoIndex,canonicalPage) => ({id:`catalogue-${page.page_number}-${key}`,title,photoIndex,canonicalPrivate:true,projectName:card.development.display_name,sourceLabel,pageNumber:page.page_number,sourceUrl:urls.get(page.asset_id),canonicalPage:{key,title:title.toUpperCase(),eyebrow:card.development.display_name,source:`Fonte: ${sourceLabel}`,notice,...canonicalPage}});
+      if (introduction && leisure && residences) {
+        output.push(make("empreendimento","O empreendimento",0,{lead:clean(`Inspirado em Mônaco, ${introduction}`)}));
+        const rooftop = between(leisure,/Rooftop\s*:/i,/\n\s*Lazer\s*:/i);
+        const lower = between(leisure,/\n\s*Lazer\s*:/i,/\n\s*PISCINA\s+ADULTO/i);
+        const total = leisure.split(/\n/)[0].trim();
+        output.push(make("lazer","Lazer e rooftop",3,{lead:`Área total de Lazer: ${total}`,secondaryTitle:"ROOFTOP",secondaryItems:items(rooftop),tertiaryTitle:"LAZER",tertiaryItems:items(lower)}));
+        const penthouse = /\n\s*PENTHOUSE\s*\n/i.exec(residences);
+        const typical = penthouse ? residences.slice(0,penthouse.index) : residences;
+        const top = penthouse ? residences.slice(penthouse.index+penthouse[0].length) : "";
+        output.push(make("residencias","Características da residência",2,{lead:"Características descritas no catálogo do empreendimento. A tipologia de cada unidade segue a tabela cadastrada.",secondaryTitle:"APARTAMENTOS TIPO",secondaryItems:items(typical),...(top ? {tertiaryTitle:"PENTHOUSE",tertiaryItems:items(top)} : {})}));
+      } else {
+        output.push({id:`catalogue-${page.page_number}`,title:"Catálogo do empreendimento",canonicalPrivate:true,projectName:card.development.display_name,text:page.text,sourceLabel,pageNumber:page.page_number,sourceUrl:urls.get(page.asset_id)});
+      }
+    }
+    return [...output, ...documentaryInformation(card)];
+  }
   function catalogueAmenities(card) {
     const features = (card.cataloguePages || []).flatMap((page) => {
       const text = typeof page.text === "string" ? page.text : "";
@@ -358,14 +388,14 @@
       const url = new URL(`${state.config.url}/rest/v1/ayppa_hive_production_installations`);
       url.searchParams.set("select", "owner_id,source_version,result");
       url.searchParams.set("owner_id", `eq.${state.ownerId}`);
-      url.searchParams.set("source_version", "eq.integration-total-v1-villa-panorama-v14-final-media");
+      url.searchParams.set("source_version", "eq.integration-total-v1-villa-panorama-v15-gandin-media");
       url.searchParams.set("limit", "1"); url.searchParams.set("offset", "0");
       const response = await fetch(url, {headers:headers(state.token),cache:"no-store"});
       if (!response.ok) return null;
       const rows = await response.json();
-      if (!Array.isArray(rows) || rows.length !== 1 || rows[0].owner_id !== OWNER_ID || rows[0].source_version !== "integration-total-v1-villa-panorama-v14-final-media") return null;
+      if (!Array.isArray(rows) || rows.length !== 1 || rows[0].owner_id !== OWNER_ID || rows[0].source_version !== "integration-total-v1-villa-panorama-v15-gandin-media") return null;
       const image = rows[0].result?.panorama;
-      if (!image || image.version !== "villa-panorama-v14" || image.developmentId !== card.development.id || image.sourceAssetId !== sourceAsset.id || image.sourceSha256 !== "a82c5786688a4ebefdcf835abe3759d14a21c2c1632a01b9bb652e5a4c2d081f" || image.displayForAssetId !== "2cc9d099-dfed-44d9-8953-138a7d2a6627" || image.generatedUsingAI !== true || image.purpose !== "private_presentation_only" || image.mimeType !== "image/jpeg" || image.width !== 3136 || image.height !== 1344 || image.sha256 !== "935f1cb289e131a22f4a0b90b08cebba1b92fefa0186154f15a0a54de258999d") return null;
+      if (!image || image.version !== "villa-panorama-v15" || image.developmentId !== card.development.id || image.sourceAssetId !== sourceAsset.id || image.sourceSha256 !== "a82c5786688a4ebefdcf835abe3759d14a21c2c1632a01b9bb652e5a4c2d081f" || image.displayForAssetId !== "2cc9d099-dfed-44d9-8953-138a7d2a6627" || image.generatedUsingAI !== true || image.purpose !== "private_presentation_only" || image.mimeType !== "image/jpeg" || image.width !== 3136 || image.height !== 1344 || image.sha256 !== "762b47e5aed738d964391536c5771fdd94b35ccef143623dbfd580cea3e306c7") return null;
       if (typeof image.dataUri !== "string" || image.dataUri.length > 1500000 || !/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(image.dataUri)) return null;
       const bytes = Uint8Array.from(atob(image.dataUri.split(",")[1]), (character) => character.charCodeAt(0));
       if (bytes[0] !== 255 || bytes[1] !== 216) return null;
@@ -409,7 +439,7 @@
       const docs = card.pdfs.map((asset,index) => ({asset,label:displayAssetName(asset,index,"Documento"),source:urls.get(asset.id)})).filter((doc) => doc.source);
       const catalogue = docs.find((doc) => assetRoles(card,doc.asset).includes("document") || /catalog/i.test(doc.label));
       const table = docs.find((doc) => !assetUsesPlan(card,doc.asset) && (assetRoles(card,doc.asset).includes("price table") || doc.asset.id !== catalogue?.asset.id));
-      const canonicalInformation = [...(card.cataloguePages || []).map((page) => ({id:`catalogue-${page.page_number}`,title:"Catálogo do empreendimento",canonicalPrivate:true,projectName:card.development.display_name,text:page.text,sourceLabel:page.sourceName,pageNumber:page.page_number,sourceUrl:urls.get(page.asset_id)})), ...documentaryInformation(card)];
+      const canonicalInformation = catalogueInformationBlocks(card, urls);
       const features = catalogueAmenities(card);
       const units = [...card.units].sort((a,b) => String(a.unit_code).localeCompare(String(b.unit_code),undefined,{numeric:true})).map((unit) => {
         const detail = unitDisplay(card,unit);

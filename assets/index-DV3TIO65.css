@@ -34,3 +34,39 @@
 .curadoria-page[data-curadoria-canonical=true] .ayppa-watermark-inside{opacity:1!important;background:rgba(10,12,16,.44);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.24);border-radius:8px;box-sizing:border-box;padding:8px;max-width:160px}
 .curadoria-page[data-curadoria-canonical=true] .ayppa-watermark-inside img{width:100%;height:auto;object-fit:contain;filter:brightness(0) invert(1) drop-shadow(0 1px 2px #000b)}
 .curadoria-page[data-curadoria-canonical=true] .ayppa-watermark-inside span{display:none}
+
+/* v15: native Maiorca presentation; private source imagery stays proportional. */
+.gbv-cinema-image .gbv-project-mark[data-canonical-private=true],
+.gbv-curation-dialog .gbv-cinema-image:has(.building-full-photo--same-photo) .gbv-project-mark[data-canonical-private=true],
+.ayppa-card-preview-summary[data-canonical-private=true] .ayppa-watermark-inside,
+.curadoria-page[data-curadoria-canonical=true] .ayppa-watermark-inside{
+  background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;padding:0!important;overflow:visible;
+}
+.gbv-curation-dialog .building-full-photo--same-photo,
+.ayppa-card-preview-summary .building-full-photo--same-photo{padding:0!important;--full-photo-inset:0px}
+.gbv-curation-dialog .building-full-photo--same-photo .building-full-photo-viewport{width:100%;height:100%}
+.gbv-curation-dialog .building-full-photo--same-photo .building-full-photo-backdrop-image{filter:blur(18px) brightness(.72) saturate(.9)}
+.curadoria-page[data-curadoria-canonical=true] .curadoria-morf-hero{
+  height:clamp(380px,76dvh,820px)!important;min-height:0!important;max-height:none!important;
+}
+.curadoria-page[data-curadoria-canonical=true] .curadoria-morf-surface>img:not(.curadoria-morf-backdrop){
+  position:relative;z-index:1;width:100%;height:100%;object-fit:contain!important;object-position:center!important;
+  animation:curadoria-hero-fade .65s ease-out both;transform:none!important;
+}
+.curadoria-page[data-curadoria-canonical=true] .curadoria-morf-surface>img.curadoria-morf-backdrop{
+  position:absolute;inset:0;z-index:0;width:100%;height:100%;object-fit:cover;filter:blur(20px) brightness(.7);
+  transform:scale(1.05);animation:none;pointer-events:none;
+}
+.gbv-table-fact{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.gbv-table-fact svg,.gbv-floating-table th svg{flex:none;color:#c9a86a;vertical-align:middle}
+/* Follow specialty from the source table for canonical and legacy projects alike. */
+.gbv-floating-table tbody tr.is-penthouse{background:linear-gradient(100deg,#332758c9,#18213cdb)!important;box-shadow:inset 3px 0 #9d8bdd}
+.gbv-floating-table tbody tr.is-penthouse .gbv-unit-button small{color:#d2c3ff}
+.building-video-player>video{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;background:#000;border:0}
+[data-canonical-building-template=maiorca] .gbv-cinema-image.is-video>.building-video-player{inset:0!important;width:100%;height:100%}
+.gbv-document-frame:is(img){display:block;width:100%;height:auto;max-height:68dvh;object-fit:contain;object-position:center}
+.gbv-inline-document iframe{display:block;width:100%;height:68dvh;min-height:220px;border:0}
+.gbv-plan-thumb-preview img{display:block;width:100%;height:100%;object-fit:contain}
+@media(max-width:700px){.curadoria-page[data-curadoria-canonical=true] .curadoria-morf-hero{height:60dvh!important;min-height:300px!important}.gbv-table-fact{gap:4px}}
+@media(prefers-reduced-motion:reduce){.curadoria-page[data-curadoria-canonical=true] .curadoria-morf-surface>img{animation:none!important;transform:none!important}}
