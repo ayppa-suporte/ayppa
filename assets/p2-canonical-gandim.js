@@ -136,7 +136,7 @@
     const validLinks = links.filter((link) => UUID.test(String(link.draft_id || "")) && snapshot.pdfs.some((asset) => asset.id === link.asset_id && SHA256.test(String(asset.sha256 || ""))) && snapshot.assetLinks.some((assetLink) => assetLink.asset_id === link.asset_id && assetLink.development_id === link.development_id));
     if (!validLinks.length) return [];
     const drafts = [...new Set(validLinks.map((link) => link.draft_id))];
-    const pages = await readTable("ayppa_hive_pdf_catalog_pages", "id,owner_id,draft_id,page_number,source_sha256,text,text_sha256,text_bytes", snapshot.ownerId, signal, {draft_id:`in.(${drafts.join(",")})`});
+    const pages = await readTable("ayppa_hive_pdf_catalog_pages", "id,owner_id,draft_id,page_number,source_sha256,text,text_sha256,text_bytes,structured", snapshot.ownerId, signal, {draft_id:`in.(${drafts.join(",")})`});
     return pages.map((page) => {
       const link = validLinks.find((item) => item.draft_id === page.draft_id && snapshot.pdfs.some((asset) => asset.id === item.asset_id && asset.sha256 === page.source_sha256));
       if (!link || !Number.isSafeInteger(page.page_number) || page.page_number < 1 || typeof page.text !== "string" || page.text.length > 262144 || !SHA256.test(String(page.text_sha256 || ""))) throw Error("catalogue_page_source_invalid");
@@ -288,20 +288,25 @@
     });
     return [...new Set(features)];
   }
-  function keepBaseRootHidden(hidden) { const root = document.getElementById("root"); if (!root) return; if (hidden) { if (!state.baseRoot) state.baseRoot = { node:root, hidden:root.hidden }; root.hidden = true; } else if (state.baseRoot?.node === root) { root.hidden = state.baseRoot.hidden; state.baseRoot = null; } }
-  function removeDevelopmentPage() { state.originalPageMount?.unmount?.(); state.originalPageMount = null; state.pageRoot?.remove(); state.pageRoot = null; state.pageCardId = null; state.pageState = null; state.dialogImageObserver?.disconnect(); state.dialogImageObserver = null; keepBaseRootHidden(false); }
-  function copyInstitutionalHeader() {
-    const original = document.querySelector("#root .cv-site-header");
-    if (!original) return null;
-    const copy = original.cloneNode(true);
-    copy.classList.add("p2-institutional-header");
-    for (const node of [copy, ...copy.querySelectorAll("*")]) {
-      node.removeAttribute("id"); node.removeAttribute("data-manus_clickable"); node.removeAttribute("data-manus_click_id");
+  async function catalogueBrand(card) {
+    for (const page of card.cataloguePages || []) {
+      const brand = page.structured?.brand_mark;
+      if (!brand || brand.version !== "catalogue-brand-v11" || brand.development_id !== card.development.id || brand.asset_id !== page.asset_id || brand.source_sha256 !== page.source_sha256 || brand.page_number !== page.page_number || brand.mime_type !== "image/png" || !SHA256.test(String(brand.sha256 || ""))) continue;
+      if (typeof brand.data_uri !== "string" || brand.data_uri.length > 500000 || !/^data:image\/png;base64,[A-Za-z0-9+/]+=*$/.test(brand.data_uri)) continue;
+      try {
+        const bytes = Uint8Array.from(atob(brand.data_uri.split(",")[1]), (character) => character.charCodeAt(0));
+        if (bytes.length < 8 || ![137,80,78,71,13,10,26,10].every((byte,index) => bytes[index] === byte)) continue;
+        const digest = await crypto.subtle.digest("SHA-256", bytes);
+        const sha = [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2,"0")).join("");
+        if (sha !== brand.sha256) continue;
+        const src = URL.createObjectURL(new Blob([bytes], {type:"image/png"}));
+        return {src,alt:card.development.display_name,sourceSha256:brand.source_sha256,sha256:sha,assetId:page.asset_id,pageNumber:page.page_number};
+      } catch {}
     }
-    const originalButtons = original.querySelectorAll("button");
-    copy.querySelectorAll("button").forEach((button,index) => button.addEventListener("click", () => originalButtons[index]?.click()));
-    return copy;
+    return null;
   }
+  function keepBaseRootHidden(hidden) { const root = document.getElementById("root"); if (!root) return; if (hidden) { if (!state.baseRoot) state.baseRoot = { node:root, hidden:root.hidden }; root.hidden = true; } else if (state.baseRoot?.node === root) { root.hidden = state.baseRoot.hidden; state.baseRoot = null; } }
+  function removeDevelopmentPage() { state.originalPageMount?.unmount?.(); state.originalPageMount = null; if (state.pageBrandUrl) URL.revokeObjectURL(state.pageBrandUrl); state.pageBrandUrl = null; state.pageRoot?.remove(); state.pageRoot = null; state.pageCardId = null; state.pageState = null; state.dialogImageObserver?.disconnect(); state.dialogImageObserver = null; keepBaseRootHidden(false); }
   function makePageButton(label, className = "") { const button = document.createElement("button"); button.type = "button"; button.className = className; button.textContent = label; return button; }
   function renderLockedDevelopmentPage() {
     if (state.pageRoot?.dataset.p2Locked === "true") return; removeDevelopmentPage(); keepBaseRootHidden(true); const host = document.createElement("main"); host.className = "p2-monaco-page p2-monaco-locked"; host.dataset.p2Locked = "true"; host.setAttribute("aria-labelledby", "p2-locked-title"); const card = document.createElement("section"); card.className = "p2-monaco-locked-card"; const profile = makePageButton("Acesso proprietário · perfil", "p2-monaco-profile"); profile.addEventListener("click", () => void requestOwnerAccess().catch(() => setOwnerAccessFeedback(OWNER_ACCESS_ERROR))); const title = document.createElement("h1"); title.id = "p2-locked-title"; title.textContent = "Acesso restrito"; const copy = document.createElement("p"); copy.textContent = "Autentique-se pelo perfil proprietário para abrir este empreendimento."; const back = makePageButton("Retorno", "p2-monaco-return"); back.addEventListener("click", () => { history.pushState({}, "", PORTFOLIO_ROUTE); window.dispatchEvent(new Event("ayppa:route-change")); }); card.append(title, copy, profile, back); host.append(card); document.body.append(host); state.pageRoot = host; state.pageCardId = "locked";
@@ -309,7 +314,6 @@
   function renderDevelopmentPage(card) {
     if (state.pageRoot?.dataset.p2Development === card.development.id && state.pageRoot.dataset.p2Version === String(state.dataRevision)) return;
     removeDevelopmentPage();
-    const header = copyInstitutionalHeader();
     const host = document.createElement("section");
     host.dataset.p2Page = "true";
     host.dataset.p2Development = card.development.id;
@@ -326,8 +330,11 @@
     const urls = new Map();
     const queue = [...assets];
     const worker = async () => { while (queue.length && host.isConnected) { const asset = queue.shift(); try { urls.set(asset.id,await signedUrl(asset,600)); } catch { urls.set(asset.id,null); } } };
-    void Promise.all(Array.from({length:Math.min(6,queue.length)},worker)).then(() => {
+    void Promise.all(Array.from({length:Math.min(6,queue.length)},worker)).then(async () => {
       if (!host.isConnected || state.pageRoot !== host || !state.token) return;
+      const canonicalBrand = await catalogueBrand(card);
+      if (!host.isConnected || state.pageRoot !== host || !state.token) { if (canonicalBrand?.src) URL.revokeObjectURL(canonicalBrand.src); return; }
+      state.pageBrandUrl = canonicalBrand?.src || null;
       const docs = card.pdfs.map((asset,index) => ({asset,label:displayAssetName(asset,index,"Documento"),source:urls.get(asset.id)})).filter((doc) => doc.source);
       const catalogue = docs.find((doc) => assetRoles(card,doc.asset).includes("document") || /catalog/i.test(doc.label));
       const table = docs.find((doc) => assetRoles(card,doc.asset).includes("price table") || doc.asset.id !== catalogue?.asset.id);
@@ -346,11 +353,11 @@
         if (catalogueDetails) unitFields.push({label:"Suítes",value:String(suites)},{label:"Vagas de garagem",value:parking === null ? "Não informadas no catálogo" : String(parking)},{label:"Origem catálogo",value:catalogueSource});
         return {id:unit.id,unit:tx(unit.unit_code),tower:tx(unit.block_code,""),floor:"",area:num(unit.area_m2),suites,parking,priceBRL:detail.tone === "sold" ? null : num(detail.commercial?.price_amount),status:detail.status,basis:catalogueSource ? `Tabela cadastrada · Características: ${catalogueSource}` : "Curadoria privada · tabela cadastrada",canonicalStatus:{tone:detail.tone,label:detail.status},currentTableUnit:title ? {status:detail.status,type:/\bpenthouse\b/i.test(title)?"Penthouse":title} : undefined,canonicalDetails:{unitFields,projectFields:[{label:"Empreendimento",value:card.development.display_name},{label:"Localização",value:developmentLocation(card.development)},{label:"Endereço",value:tx(card.development.private_address,"Endereço não cadastrado")}],features,paymentFields:[],paymentNotes:[],paymentAvailable:false,unitSource:catalogueSource ? `Área, valor e situação: tabela cadastrada · Características: ${catalogueSource}` : "Tabela cadastrada na Curadoria privada",projectSource:"Catálogo privado indexado no HIVE",projectSourceHref:catalogue?.source || null}};
       });
-      const project = {id:card.development.id,storeId:"gandim",catalogId:card.development.id,name:card.development.display_name,canonicalPrivate:true,canonicalUnits:units,canonicalPhotos:images.map((asset,index) => ({source:urls.get(asset.id),label:`${card.development.display_name} · ${displayAssetName(asset,index,"Imagem")}`,scope:"building-common",kind:"photo",assetId:asset.id})).filter((photo) => photo.source),canonicalDocuments:{catalog:catalogue ? {label:catalogue.label,source:catalogue.source}:null,plans:[],table:table?{label:table.label,source:table.source,price:true}:null},canonicalInformation,canonicalSourceError:card.catalogueReadError,city:developmentLocation(card.development),address:card.development.private_address || "",basis:"Curadoria privada autenticada · fontes do empreendimento",rows:[]};
+      const project = {id:card.development.id,storeId:"gandim",catalogId:card.development.id,name:card.development.display_name,canonicalPrivate:true,canonicalBrand,canonicalUnits:units,canonicalPhotos:images.map((asset,index) => ({source:urls.get(asset.id),label:`${card.development.display_name} · ${displayAssetName(asset,index,"Imagem")}`,scope:"building-common",kind:"photo",fit:assetRoles(card,asset).includes("hero")?"complete":undefined,assetId:asset.id})).filter((photo) => photo.source),canonicalDocuments:{catalog:catalogue ? {label:catalogue.label,source:catalogue.source}:null,plans:[],table:table?{label:table.label,source:table.source,price:true}:null},canonicalInformation,canonicalSourceError:card.catalogueReadError,city:developmentLocation(card.development),address:card.development.private_address || "",basis:"Curadoria privada autenticada · fontes do empreendimento",rows:[]};
       if (typeof globalThis.__AYPPA_MOUNT_CANONICAL_BUILDING__ !== "function") throw Error("original_building_component_unavailable");
       keepBaseRootHidden(true);
       state.pageState = {tab:"tables",originalTemplate:true};
-      state.originalPageMount = globalThis.__AYPPA_MOUNT_CANONICAL_BUILDING__(host,{project,units,store:{id:"gandim",slug:"gandim",name:"GANDIN"},headerHtml:header?.outerHTML || "",onClose:back});
+      state.originalPageMount = globalThis.__AYPPA_MOUNT_CANONICAL_BUILDING__(host,{project,units,store:{id:"gandim",slug:"gandim",name:"GANDIN"},onClose:back});
       host.dataset.p2OriginalMounted = "true";
     }).catch(() => {
       if (!host.isConnected) return;
