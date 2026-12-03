@@ -304,7 +304,7 @@
 
   const PENDING_STORAGE_KEY="ayppa:curadoria-owner-pending-v1"; const RETURN_STORAGE_KEY="ayppa:curadoria-owner-return-v1"; const PENDING_TTL_MS=180000; const HEX32=/^[0-9a-f]{32}$/; const HEX64=/^[0-9a-f]{64}$/; const JWT=/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/;
   function randomHex(byteLength) { const bytes=new Uint8Array(byteLength); crypto.getRandomValues(bytes); return [...bytes].map((byte) => byte.toString(16).padStart(2,"0")).join(""); }
-  function consumerContext() { const origin=window.location.origin; const route=path(); return origin === "https://ayppa-portal-novo.vercel.app" && (ROUTES.has(route) || isDevelopmentRoute()) ? {origin,route:ROUTES.has(route) ? route : PORTFOLIO_ROUTE} : null; }
+  function consumerContext() { const origin=window.location.origin; const route=path(); return new Set(["https://ayppa-portal-novo.vercel.app", "https://ayppa-portal-novo-git-preview-40bd2a-gilsonsilveiraduarte-9309.vercel.app"]).has(origin) && (ROUTES.has(route) || isDevelopmentRoute()) ? {origin,route:ROUTES.has(route) ? route : PORTFOLIO_ROUTE} : null; }
   async function sha256Text(value) { const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(value)); return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2,"0")).join(""); }
   function removePending() { try { sessionStorage.removeItem(PENDING_STORAGE_KEY); } catch {} }
   function clearCallbackQuery() { const clean=new URL(window.location.href); clean.searchParams.delete("ayppaOwnerCode"); clean.searchParams.delete("ayppaOwnerState"); window.history.replaceState(window.history.state,"",`${clean.pathname}${clean.search}${clean.hash}`); }

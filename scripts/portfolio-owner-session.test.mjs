@@ -144,3 +144,24 @@ test('the rejected-session banner is removed, not replaced with a public/private
   assert.ok(raw.includes('historicalIds.length !== 46'));
   assert.ok(raw.includes('ownerSessionReady() && state.canonical ? `${totalLabel}'));
 });
+
+const previewOrigin = 'https://ayppa-portal-novo-git-preview-40bd2a-gilsonsilveiraduarte-9309.vercel.app';
+test('the designated Preview uses its own exact origin in the authenticated PKCE request', async () => {
+  const s = setup({ pageOrigin: previewOrigin });
+  assert.equal(s.connectOwnerSessionAutomatically(), true);
+  await waitForRedirect(s);
+  const destination = new URL(s.redirects[0].url);
+  assert.equal(destination.searchParams.get('curadoriaConsumerOrigin'), previewOrigin);
+  assert.equal(JSON.parse(s.storage.get(s.PENDING_STORAGE_KEY)).origin, previewOrigin);
+  assert.equal(s.state.token, null);
+});
+test('other deployments, lookalikes and non-portfolio routes cannot use the Preview session', () => {
+  for (const pageOrigin of [previewOrigin + '.untrusted.example', 'https://ayppa-portal-novo-random.vercel.app']) {
+    const s = setup({ pageOrigin });
+    assert.equal(s.connectOwnerSessionAutomatically(), false);
+    assert.equal(s.redirects.length, 0);
+  }
+  const s = setup({ pageOrigin: previewOrigin, pathname: '/estate' });
+  assert.equal(s.connectOwnerSessionAutomatically(), false);
+  assert.equal(s.redirects.length, 0);
+});
