@@ -215,7 +215,7 @@
   filter:none!important;
 }
 .curadoria-page[data-curadoria-layout=maiorca][data-curadoria-canonical=true] .curadoria-opening>.curadoria-heading{
-  position:relative;z-index:2;margin-top:0!important;padding:clamp(90px,12svh,130px) 28px 20px!important;
+  position:relative;z-index:2;margin-top:0!important;padding:clamp(60px,8svh,90px) 28px 20px!important;
   background:transparent!important;
 }
 .curadoria-page[data-curadoria-layout=maiorca][data-curadoria-canonical=true] .curadoria-morf-hero:after{
@@ -249,5 +249,34 @@
   }
   .curadoria-page[data-curadoria-layout=maiorca][data-curadoria-canonical=true] .curadoria-opening>.curadoria-heading{
     padding:20px 14px!important;
+  }
+}
+
+/* v18 desktop: reserve two compact native header rows, not blue side gutters. */
+@media(min-width:900px){
+  .gbv-curation-dialog:has(.gbv-project-mark[data-canonical-private=true]):has(.building-full-photo--panoramic-complete) .ayppa-dialog-topbar .cv-site-header{
+    height:24px!important;min-height:24px!important;padding:0 8px!important;gap:8px!important;
+  }
+  .gbv-curation-dialog:has(.gbv-project-mark[data-canonical-private=true]) .cv-site-brand,
+  .gbv-curation-dialog:has(.gbv-project-mark[data-canonical-private=true]) .cv-header-actions{
+    height:24px!important;min-height:0!important;gap:8px!important;
+  }
+  .gbv-curation-dialog:has(.gbv-project-mark[data-canonical-private=true]) .cv-site-brand>img{
+    height:22px!important;max-height:22px!important;width:auto!important;
+  }
+  .gbv-curation-dialog:has(.gbv-project-mark[data-canonical-private=true]) .cv-site-brand-copy{height:auto!important;}
+  .gbv-curation-dialog:has(.gbv-project-mark[data-canonical-private=true]) .cv-site-brand-copy .ayppa-brand-text{font-size:10px!important;line-height:16px!important;}
+  .gbv-curation-dialog:has(.gbv-project-mark[data-canonical-private=true]) .cv-site-brand-copy .ayppa-brand-copy{display:none!important;}
+  .gbv-curation-dialog:has(.gbv-project-mark[data-canonical-private=true]) .cv-header-icon{
+    width:24px!important;height:24px!important;min-height:24px!important;padding:0!important;
+  }
+  .gbv-curation-dialog:has(.gbv-project-mark[data-canonical-private=true]):has(.building-full-photo--panoramic-complete)>header{
+    height:24px!important;min-height:24px!important;padding:0 4px!important;gap:6px!important;
+  }
+  .gbv-curation-dialog:has(.gbv-project-mark[data-canonical-private=true]) .gbv-curation-navigation{
+    height:24px!important;min-height:24px!important;gap:6px!important;
+  }
+  .gbv-curation-dialog:has(.gbv-project-mark[data-canonical-private=true])>header button{
+    height:24px!important;min-height:24px!important;padding:0 7px!important;font-size:10px!important;
   }
 }
