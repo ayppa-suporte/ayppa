@@ -75,3 +75,17 @@
 .gbv-information-reader--canonical .gbv-information-reader__content :is(p,li,aside){color:#f3e9d7!important}
 .gbv-information-reader--canonical .gbv-information-reader__content .gbv-information-reader__eyebrow{color:#d9bd83!important}
 .gbv-information-reader--canonical .gbv-information-reader__content .gbv-information-reader__source{color:#d4c8b1!important}
+
+/* v16: every private Villa panorama fills the native stage, keeps its aspect ratio,
+   and uses only the same image behind it when screen proportions differ. */
+.gbv-curation-dialog .building-full-photo--panoramic-complete.building-full-photo--same-photo .building-full-photo-viewport>img,
+.ayppa-card-preview-summary[data-canonical-private=true] .building-full-photo--panoramic-complete.building-full-photo--same-photo .building-full-photo-viewport>img{
+  object-fit:contain!important;object-position:center!important;animation:none;transform:none!important;
+}
+.gbv-curation-dialog .gbv-cinema-image:has(.building-full-photo--panoramic-complete){
+  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;aspect-ratio:auto!important;
+}
+.gbv-curation-dialog .building-full-photo--panoramic-complete .building-full-photo-backdrop-image,
+.ayppa-card-preview-summary[data-canonical-private=true] .building-full-photo--panoramic-complete .building-full-photo-backdrop-image{
+  filter:blur(16px) brightness(.82) saturate(.95);opacity:1;
+}
