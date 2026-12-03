@@ -280,3 +280,9 @@
     height:24px!important;min-height:24px!important;padding:0 7px!important;font-size:10px!important;
   }
 }
+
+@media(min-width:900px){
+  .curadoria-page[data-curadoria-layout=maiorca][data-curadoria-canonical=true] .curadoria-morf-hero>.ayppa-watermark-inside[data-position=bottom]{
+    bottom:124px!important;top:auto!important;
+  }
+}
