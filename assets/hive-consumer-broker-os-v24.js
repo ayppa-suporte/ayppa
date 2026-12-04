@@ -194,6 +194,7 @@
     state.accessListener = onAccess;
     globalThis.addEventListener?.("popstate", state.routeListener);
     globalThis.addEventListener?.("hashchange", state.routeListener);
+    globalThis.addEventListener?.("ayppa:route-change", state.routeListener);
     document.addEventListener("click", state.accessListener);
     onRoute();
     if (!state.active) return globalThis.AYPPA_HIVE_BROKER_OS_ADAPTER;
@@ -216,6 +217,7 @@
     state.unsubscribe = null;
     if (state.routeListener) globalThis.removeEventListener?.("popstate", state.routeListener);
     if (state.routeListener) globalThis.removeEventListener?.("hashchange", state.routeListener);
+    if (state.routeListener) globalThis.removeEventListener?.("ayppa:route-change", state.routeListener);
     if (state.accessListener) document.removeEventListener("click", state.accessListener);
     clearManaged();
     state.initialized = false;
