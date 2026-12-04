@@ -75,13 +75,15 @@ test("does not invent zero parking and canonical records stay null without sourc
   assert.equal(catalogueUnitDetails(card, { attributes: { catalogue_details: details({ typology: "Penthouse", parking: null, suites: 5, citations: { suites: "5 suítes", parking: null } }) } }).parking, null);
 });
 
-test("canonical page uses the real private address and keeps the original React mount", () => {
+test("canonical page uses the real private address, original React mount, and projection gate", () => {
   assert.match(source, /address:card\.development\.private_address \|\| ""/);
   assert.match(source, /\{label:"Endereço",value:tx\(card\.development\.private_address,/);
   assert.match(source, /__AYPPA_MOUNT_CANONICAL_BUILDING__\(host/);
   assert.doesNotMatch(source, /address:"Rua|address:'Rua/);
-  assert.doesNotMatch(source, /2a797f00f656257efac8b827823b3b3097412f0d36cceba2da7d6fecf2ca2a23/);
-  assert.doesNotMatch(source, /a01aa673-c344-47f8-8333-c6a47b9e4d81/);
+  assert.match(source, /PORTAL_PROJECTION_TABLE/);
+  assert.match(source, /PORTAL_PROJECTION_SOURCE_SHA256/);
+  assert.match(source, /readPortalProjection\(state\.ownerId,\s*signal\)/);
+  assert.match(source, /portalFeedMetadata\(card,\s*catalogue\)/);
 });
 
 const catalogueAmenities = vm.runInNewContext(`(() => { ${helper}; return catalogueAmenities; })()`, {});

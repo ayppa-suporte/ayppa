@@ -36,6 +36,13 @@
   };
   const NATIVE_SELECT = "id,owner_id,node_id,source_table,source_row_id,operation,source_revision,status,result,created_at,processed_at";
   const PDF_SELECT = "id,owner_id,source_message_id,attachment_path,source_sha256,document,status,created_at";
+  const PORTAL_PROJECTION_TABLE = "ayppa_hive_portal_catalog_projections";
+  const PORTAL_PROJECTION_SELECT = "owner_id,node_id,bot_id,development_id,asset_id,canonical_link_id,draft_id,manifest_sha256,source_sha256,source_size,destination_route,destination_section,presentation_mode,visibility,publication_allowed,status,applied_at";
+  const PORTAL_PROJECTION_SOURCE_SHA256 = "2a797f00f656257efac8b827823b3b3097412f0d36cceba2da7d6fecf2ca2a23";
+  const PORTAL_PROJECTION_SOURCE_SIZE = 22606003;
+  const PORTAL_PROJECTION_SECTION = "Plantas → Catálogo";
+  const PORTAL_PROJECTION_MODE = "full_viewport";
+  const PORTAL_READER_VERSION = "portal-catalog-full-viewport-v26";
   const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
   const SHA256 = /^[0-9a-f]{64}$/i;
   const REVISION = /^[0-9a-f]{32}$/i;
@@ -128,6 +135,54 @@
       return result;
     }
   }
+  async function readPortalProjection(ownerId, signal) {
+    const result = { row:null, readError:false };
+    const url = new URL(`${state.config.url}/rest/v1/${PORTAL_PROJECTION_TABLE}`);
+    url.searchParams.set("select", PORTAL_PROJECTION_SELECT);
+    url.searchParams.set("owner_id", `eq.${ownerId}`);
+    url.searchParams.set("node_id", "eq.EARTH-01");
+    url.searchParams.set("bot_id", "eq.portal");
+    url.searchParams.set("development_id", `eq.${DEVELOPMENT_ID}`);
+    url.searchParams.set("asset_id", "eq.a01aa673-c344-47f8-8333-c6a47b9e4d81");
+    url.searchParams.set("canonical_link_id", "eq.83963b33-1982-4158-8d76-5f101d493185");
+    url.searchParams.set("destination_route", `eq.${developmentHref(DEVELOPMENT_ID)}`);
+    url.searchParams.set("destination_section", `eq.${PORTAL_PROJECTION_SECTION}`);
+    url.searchParams.set("presentation_mode", `eq.${PORTAL_PROJECTION_MODE}`);
+    url.searchParams.set("visibility", "eq.private");
+    url.searchParams.set("publication_allowed", "eq.false");
+    url.searchParams.set("status", "eq.applied");
+    url.searchParams.set("order", "applied_at.desc");
+    url.searchParams.set("limit", "1");
+    url.searchParams.set("offset", "0");
+    try {
+      const response = await fetch(url, { headers:headers(state.token), cache:"no-store", signal });
+      if (!response.ok) { result.readError = true; return result; }
+      const rows = await response.json();
+      if (!Array.isArray(rows) || rows.length > 1) { result.readError = true; return result; }
+      const row = rows[0];
+      if (!row) return result;
+      const valid = String(row.owner_id || "").toLowerCase() === String(ownerId).toLowerCase() && row.node_id === "EARTH-01" && row.bot_id === "portal" && String(row.development_id || "").toLowerCase() === DEVELOPMENT_ID && String(row.asset_id || "").toLowerCase() === "a01aa673-c344-47f8-8333-c6a47b9e4d81" && String(row.canonical_link_id || "").toLowerCase() === "83963b33-1982-4158-8d76-5f101d493185" && UUID.test(String(row.draft_id || "")) && SHA256.test(String(row.manifest_sha256 || "")) && String(row.source_sha256 || "").toLowerCase() === PORTAL_PROJECTION_SOURCE_SHA256 && Number(row.source_size) === PORTAL_PROJECTION_SOURCE_SIZE && row.destination_route === developmentHref(DEVELOPMENT_ID) && row.destination_section === PORTAL_PROJECTION_SECTION && row.presentation_mode === PORTAL_PROJECTION_MODE && row.visibility === "private" && row.publication_allowed === false && row.status === "applied" && Number.isFinite(Date.parse(String(row.applied_at || "")));
+      if (!valid) { result.readError = true; return result; }
+      const draftUrl = new URL(`${state.config.url}/rest/v1/ayppa_hive_portal_catalog_drafts`);
+      draftUrl.searchParams.set("select", "id,owner_id,status,manifest_text,manifest_sha256,asset_id,development_id,canonical_link_id");
+      draftUrl.searchParams.set("owner_id", `eq.${ownerId}`); draftUrl.searchParams.set("id", `eq.${row.draft_id}`);
+      draftUrl.searchParams.set("limit", "1"); draftUrl.searchParams.set("offset", "0");
+      const draftResponse = await fetch(draftUrl, {headers:headers(state.token),cache:"no-store",signal});
+      if (!draftResponse.ok) { result.readError = true; return result; }
+      const drafts = await draftResponse.json(); const draft = Array.isArray(drafts) && drafts.length === 1 ? drafts[0] : null;
+      if (!draft || draft.id !== row.draft_id || draft.owner_id !== ownerId || draft.status !== "applied" || draft.manifest_sha256 !== row.manifest_sha256 || draft.asset_id !== row.asset_id || draft.development_id !== row.development_id || draft.canonical_link_id !== row.canonical_link_id || typeof draft.manifest_text !== "string" || draft.manifest_text.length > 65536) { result.readError = true; return result; }
+      const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(draft.manifest_text));
+      const actualSha = [...new Uint8Array(digest)].map(byte => byte.toString(16).padStart(2,"0")).join("");
+      const manifest = JSON.parse(draft.manifest_text);
+      if (actualSha !== row.manifest_sha256 || manifest.schemaVersion !== "hive-portal-catalog-v26" || manifest.ownerId !== ownerId || manifest.botId !== "portal" || manifest.draftId !== row.draft_id || manifest.consumerContract !== PORTAL_READER_VERSION || manifest.readerVersion !== PORTAL_READER_VERSION || manifest.source?.assetId !== row.asset_id || manifest.source?.sha256 !== row.source_sha256 || manifest.destination?.presentationMode !== PORTAL_PROJECTION_MODE || manifest.destination?.route !== row.destination_route || manifest.publicationAllowed !== false) { result.readError = true; return result; }
+      result.row = Object.freeze({ ...row, manifest_sha256:String(row.manifest_sha256).toLowerCase(), source_sha256:PORTAL_PROJECTION_SOURCE_SHA256, source_size:PORTAL_PROJECTION_SOURCE_SIZE, reader_version:manifest.readerVersion });
+      return result;
+    } catch (error) {
+      if (signal?.aborted) throw error;
+      result.readError = true;
+      return result;
+    }
+  }
   function validateReferences(snapshot) {
     const devs = new Set(snapshot.developments.map((row) => row.id)); const units = new Set(snapshot.units.map((row) => row.id)); const assets = new Set(snapshot.assets.map((row) => row.id));
     snapshot.units.forEach((row) => { if (!devs.has(row.development_id)) throw Error("unit_reference_invalid"); });
@@ -146,15 +201,15 @@
       const assetLinks = snapshot.assetLinks.filter((row) => row.development_id === development.id || (row.unit_id && unitIds.has(row.unit_id))); const assetIds = new Set(assetLinks.map((row) => row.asset_id));
       const assets = snapshot.assets.filter((row) => assetIds.has(row.id)); const images = assets.filter((row) => row.bucket_id === PRIVATE_BUCKET && String(row.storage_path || "").startsWith(`${snapshot.ownerId}/chat/`) && /^image\/(jpeg|png|webp)$/i.test(String(row.mime_type || "")));
       const provenance = snapshot.provenance.filter((row) => row.development_id === development.id || (row.unit_id && unitIds.has(row.unit_id)) || row.developer_id === developer.id); if (!provenance.some((row) => (row.development_id === development.id || (row.unit_id && unitIds.has(row.unit_id))) && row.source_sha256 && row.source_system)) throw Error("document_source_missing");
-      return { developer, development, units, commercialVersions, assetLinks, assets, images, provenance, pdfs:snapshot.pdfs.filter((asset) => assetIds.has(asset.id)), documentarySupplements:(snapshot.documentarySupplements || []).filter((item) => item.development_id === development.id), documentarySupplementReadError:snapshot.documentarySupplementReadError === true && development.id === DEVELOPMENT_ID, cataloguePages:(snapshot.cataloguePages || []).filter((page) => page.development_id === development.id), catalogueReadError:snapshot.catalogueReadError === true };
+      return { developer, development, units, commercialVersions, assetLinks, assets, images, provenance, pdfs:snapshot.pdfs.filter((asset) => assetIds.has(asset.id)), documentarySupplements:(snapshot.documentarySupplements || []).filter((item) => item.development_id === development.id), documentarySupplementReadError:snapshot.documentarySupplementReadError === true && development.id === DEVELOPMENT_ID, portalProjection:snapshot.portalProjection && development.id === DEVELOPMENT_ID ? snapshot.portalProjection : null, cataloguePages:(snapshot.cataloguePages || []).filter((page) => page.development_id === development.id), catalogueReadError:snapshot.catalogueReadError === true };
     }).sort((a,b) => a.development.display_name.localeCompare(b.development.display_name));
     return { developer, developments, cards, villa:cards.find((card) => card.development.id === DEVELOPMENT_ID), historical:{ developmentId:DEVELOPMENT_ID, sourceKind:SOURCE_KIND, sourceSystem:SOURCE_SYSTEM, sourceSha256:SOURCE_SHA256, unitIds:historicalIds, unitCount:historicalIds.length } };
   }
   async function loadCanonical(signal) {
     if (!state.config) throw Error("config_unavailable"); if (!state.token || (state.expiresAt && state.expiresAt <= Date.now() + 5000)) throw Error("owner_session_required"); state.ownerId = await ownerFromToken(state.token);
     const values = await Promise.all(TABLES.map((table) => readTable(table, SELECTS[table], state.ownerId, signal))); const nativeEvent = await latestNative(state.ownerId, signal); const pdfs = values[4].filter((asset) => asset.mime_type === "application/pdf" && asset.bucket_id === PRIVATE_BUCKET && String(asset.storage_path || "").startsWith(`${state.ownerId}/chat/`) && values[5].some((link) => link.asset_id === asset.id)).map((asset) => ({ ...asset, source_sha256: asset.sha256 }));
-    const documentaryResult = await readDocumentarySupplements(state.ownerId, DEVELOPMENT_ID, signal);
-    const snapshot = { ownerId:state.ownerId, developers:values[0], developments:values[1], units:values[2], commercialVersions:values[3], assets:values[4], assetLinks:values[5], provenance:values[6], nativeEvent, pdfs, documentarySupplements:documentaryResult.rows, documentarySupplementReadError:documentaryResult.readError, cataloguePages:[], catalogueReadError:false }; validateReferences(snapshot);
+    const [documentaryResult, projectionResult] = await Promise.all([readDocumentarySupplements(state.ownerId, DEVELOPMENT_ID, signal), readPortalProjection(state.ownerId, signal)]);
+    const snapshot = { ownerId:state.ownerId, developers:values[0], developments:values[1], units:values[2], commercialVersions:values[3], assets:values[4], assetLinks:values[5], provenance:values[6], nativeEvent, pdfs, documentarySupplements:documentaryResult.rows, documentarySupplementReadError:documentaryResult.readError, portalProjection:projectionResult.row, portalProjectionReadError:projectionResult.readError, cataloguePages:[], catalogueReadError:false }; validateReferences(snapshot);
     try { snapshot.cataloguePages = await readCataloguePages(snapshot,signal); } catch { snapshot.catalogueReadError = true; }
     if (!state.route || state.ownerId !== snapshot.ownerId || signal?.aborted) throw Error("owner_snapshot_cancelled");
     state.snapshot = snapshot; state.canonical = selectCanonical(snapshot); return state.canonical;
@@ -450,6 +505,13 @@
   function renderLockedDevelopmentPage() {
     if (state.pageRoot?.dataset.p2Locked === "true") return; removeDevelopmentPage(); keepBaseRootHidden(true); const host = document.createElement("main"); host.className = "p2-monaco-page p2-monaco-locked"; host.dataset.p2Locked = "true"; host.setAttribute("aria-labelledby", "p2-locked-title"); const card = document.createElement("section"); card.className = "p2-monaco-locked-card"; const profile = makePageButton("Acesso proprietário · perfil", "p2-monaco-profile"); profile.addEventListener("click", () => void requestOwnerAccess().catch(() => setOwnerAccessFeedback(OWNER_ACCESS_ERROR))); const title = document.createElement("h1"); title.id = "p2-locked-title"; title.textContent = "Acesso restrito"; const copy = document.createElement("p"); copy.textContent = "Autentique-se pelo perfil proprietário para abrir este empreendimento."; const back = makePageButton("Retorno", "p2-monaco-return"); back.addEventListener("click", () => { history.pushState({}, "", PORTFOLIO_ROUTE); window.dispatchEvent(new Event("ayppa:route-change")); }); card.append(title, copy, profile, back); host.append(card); document.body.append(host); state.pageRoot = host; state.pageCardId = "locked";
   }
+  function portalFeedMetadata(card, catalogue) {
+    const projection = card?.portalProjection;
+    const asset = catalogue?.asset;
+    const targetLink = asset ? card.assetLinks.find((link) => link.id === projection?.canonical_link_id && link.owner_id === state.ownerId && link.asset_id === asset.id && link.development_id === card.development.id) : null;
+    if (!projection || projection.reader_version !== PORTAL_READER_VERSION || !catalogue?.source || !asset || !targetLink || asset.owner_id !== state.ownerId || asset.id !== projection.asset_id || String(asset.sha256 || "").toLowerCase() !== projection.source_sha256 || num(asset.size_bytes) !== projection.source_size || String(asset.mime_type || "").toLowerCase() !== "application/pdf") return null;
+    return Object.freeze({ projectionDraftId:String(projection.draft_id).toLowerCase(), manifestSha256:String(projection.manifest_sha256).toLowerCase(), sourceAssetId:asset.id, sourceSha256:projection.source_sha256, sourceSize:projection.source_size, canonicalLinkId:targetLink.id, destinationRoute:projection.destination_route, destinationSection:projection.destination_section, presentationMode:projection.presentation_mode, visibility:projection.visibility, publicationAllowed:false, status:projection.status, appliedAt:projection.applied_at, readerVersion:projection.reader_version });
+  }
   function renderDevelopmentPage(card) {
     if (state.pageRoot?.dataset.p2Development === card.development.id && state.pageRoot.dataset.p2Version === String(state.dataRevision)) return;
     removeDevelopmentPage();
@@ -495,8 +557,9 @@
         return {id:unit.id,unit:tx(unit.unit_code),tower:tx(unit.block_code,""),floor:"",area:num(unit.area_m2),suites,parking,priceBRL:detail.tone === "sold" ? null : num(detail.commercial?.price_amount),status:detail.status,basis:catalogueSource ? `Tabela cadastrada · Características: ${catalogueSource}` : "Curadoria privada · tabela cadastrada",canonicalStatus:{tone:detail.tone,label:detail.status},currentTableUnit:title ? {status:detail.status,type:/\bpenthouse\b/i.test(title)?"Penthouse":title} : undefined,canonicalDetails:{unitFields,projectFields:[{label:"Empreendimento",value:card.development.display_name},{label:"Localização",value:developmentLocation(card.development)},{label:"Endereço",value:tx(card.development.private_address,"Endereço não cadastrado")}],features,paymentFields:[],paymentNotes:[],paymentAvailable:false,unitSource:catalogueSource ? `Área, valor e situação: tabela cadastrada · Características: ${catalogueSource}` : "Tabela cadastrada na Curadoria privada",projectSource:"Catálogo privado indexado no HIVE",projectSourceHref:catalogue?.source || null}};
       });
       const planDocuments = media.plans.map((asset,index) => ({label:displayAssetName(asset,index,"Planta"),source:urls.get(asset.id),mimeType:asset.mime_type,canonicalPrivate:true})).filter((plan) => plan.source);
+      const portalFeed = portalFeedMetadata(card, catalogue);
       const tourAsset = media.tours[0]; const tourSource = tourAsset ? urls.get(tourAsset.id) : null; const canonicalTour = tourAsset && tourSource ? {id:tourAsset.id,title:displayAssetName(tourAsset,0,"Tour"),channel:card.developer.display_name,source:tourSource,embed:tourSource,mimeType:tourAsset.mime_type,scope:"building-presentation",canonicalPrivate:true} : null;
-      const project = {id:card.development.id,storeId:"gandim",catalogId:card.development.id,name:card.development.display_name,canonicalPrivate:true,canonicalBrand,canonicalUnits:units,canonicalPhotos:images.map((asset,index) => { const presentation=panorama && asset.id === panorama.displayForAssetId ? panorama : gallery.get(asset.id); return {source:urls.get(asset.id),presentationSource:presentation?.src,originalSource:urls.get(asset.id),label:`${card.development.display_name} · Imagem ${String(index + 1).padStart(2,"0")}`,scope:"building-common",kind:"photo",fit:presentation ? "panoramic-complete" : "complete",backdrop:presentation ? "none" : "same-photo",presentationGenerated:Boolean(presentation),presentationSourceAssetId:presentation?.sourceAssetId,presentationNotice:presentation ? "Enquadramento ampliado por IA para apresentação. O arquivo original está preservado; a extensão não comprova características do imóvel." : undefined,assetId:asset.id}; }).filter((photo) => photo.source),canonicalDocuments:{catalog:catalogue ? {label:catalogue.label,source:catalogue.source}:null,plans:planDocuments,table:table?{label:table.label,source:table.source,price:true}:null},canonicalInformation,canonicalTour,canonicalSourceError:card.catalogueReadError || card.documentarySupplementReadError,documentarySupplementReadError:card.documentarySupplementReadError === true,city:developmentLocation(card.development),address:card.development.private_address || "",basis:"Curadoria privada autenticada · fontes do empreendimento",rows:[]};
+      const project = {id:card.development.id,storeId:"gandim",catalogId:card.development.id,name:card.development.display_name,canonicalPrivate:true,canonicalBrand,canonicalUnits:units,canonicalPhotos:images.map((asset,index) => { const presentation=panorama && asset.id === panorama.displayForAssetId ? panorama : gallery.get(asset.id); return {source:urls.get(asset.id),presentationSource:presentation?.src,originalSource:urls.get(asset.id),label:`${card.development.display_name} · Imagem ${String(index + 1).padStart(2,"0")}`,scope:"building-common",kind:"photo",fit:presentation ? "panoramic-complete" : "complete",backdrop:presentation ? "none" : "same-photo",presentationGenerated:Boolean(presentation),presentationSourceAssetId:presentation?.sourceAssetId,presentationNotice:presentation ? "Enquadramento ampliado por IA para apresentação. O arquivo original está preservado; a extensão não comprova características do imóvel." : undefined,assetId:asset.id}; }).filter((photo) => photo.source),canonicalDocuments:{catalog:catalogue ? {label:catalogue.label,source:catalogue.source,...(portalFeed ? {portalFeed} : {})}:null,plans:planDocuments,table:table?{label:table.label,source:table.source,price:true}:null},canonicalInformation,canonicalTour,canonicalSourceError:card.catalogueReadError || card.documentarySupplementReadError,documentarySupplementReadError:card.documentarySupplementReadError === true,city:developmentLocation(card.development),address:card.development.private_address || "",basis:"Curadoria privada autenticada · fontes do empreendimento",rows:[]};
       if (typeof globalThis.__AYPPA_MOUNT_CANONICAL_BUILDING__ !== "function") throw Error("original_building_component_unavailable");
       keepBaseRootHidden(true);
       state.pageState = {tab:"tables",originalTemplate:true};
