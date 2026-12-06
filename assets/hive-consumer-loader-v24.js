@@ -1,6 +1,7 @@
 (() => {
   "use strict";
   const VERSION = "hive-consumer-loader-v24";
+  const PORTAL_ROUTE = "/portal";
   const ORIGINS = new Set([
     "https://ayppa-portal-novo.vercel.app",
     "https://ayppa-portal-novo-git-preview-40bd2a-gilsonsilveiraduarte-9309.vercel.app",
@@ -9,6 +10,7 @@
   const loaded = new Map();
   function assetForRoute(pathname) {
     const route = pathname.replace(/\/+$/, "") || "/";
+    if (route === PORTAL_ROUTE) return "portal";
     if (["/crm", "/app/imob", "/crm/imoveis", "/crm/dados", "/crm/construtoras"].includes(route)) return "crm360";
     if (["/r/gandim", "/r/gandin", "/r/mgv"].includes(route) || /^\/crm\/lojas\/[a-z0-9-]{1,80}$/.test(route)) return "store";
     if (route === "/estate/mapa" || /^\/crm\/lojas\/[a-z0-9-]{1,80}\/mapa$/.test(route)) return "store-map";
@@ -36,6 +38,26 @@
   async function enterRoute() {
     const ticket = ++generation;
     const adapter = assetForRoute(location.pathname);
+    const route = location.pathname.replace(/\/+$/, "") || "/";
+    if (adapter === "portal") {
+      try {
+        await loadAsset("hive-curadoria-runtime-v24");
+        if (ticket !== generation || (location.pathname.replace(/\/+$/, "") || "/") !== PORTAL_ROUTE) return;
+        const runtime = globalThis.AYPPA_HIVE_CURADORIA_RUNTIME;
+        runtime?.configure?.({
+          consumerId: "portal.mago-v49",
+          allowedOrigins: [location.origin],
+          allowedRoutes: [PORTAL_ROUTE],
+          magoAccessEndpoint: "/api/mago-access",
+        });
+        if (ticket === generation) void globalThis.AYPPA_MAGO_ACCESS_V49?.refresh?.();
+      } catch {
+        if (ticket === generation) dispatchEvent(new CustomEvent("ayppa:hive-consumer-load-blocked", {
+          detail: { version: VERSION, route: location.pathname, adapter: "portal", reason: "asset_unavailable" },
+        }));
+      }
+      return;
+    }
     if (!adapter) return;
     try {
       await loadAsset("hive-curadoria-runtime-v24");

@@ -18,6 +18,7 @@
   const DEFAULT_ADM_ORIGIN = "https://ayppa-painel-adm.vercel.app";
   const DEFAULT_BRIDGE_ENDPOINT = "/api/hive/owner-session-bridge";
   const DEFAULT_CONFIG_ENDPOINT = "/api/broker-config";
+  const DEFAULT_MAGO_ACCESS_ENDPOINT = "/api/mago-access";
   const PENDING_KEY = "ayppa:hive-curadoria-pkce-v24";
   const AUTH_CODE_PARAM = "ayppaOwnerCode";
   const AUTH_STATE_PARAM = "ayppaOwnerState";
@@ -142,9 +143,58 @@
       admOrigin: options.admOrigin || configured.admOrigin || ownerSession.admOrigin || DEFAULT_ADM_ORIGIN,
       bridgeEndpoint: options.bridgeEndpoint || configured.bridgeEndpoint || ownerSession.bridgeEndpoint || DEFAULT_BRIDGE_ENDPOINT,
       configEndpoint: options.configEndpoint || configured.configEndpoint || DEFAULT_CONFIG_ENDPOINT,
+      magoAccessEndpoint: options.magoAccessEndpoint || configured.magoAccessEndpoint || DEFAULT_MAGO_ACCESS_ENDPOINT,
       allowlistTable: options.allowlistTable || configured.allowlistTable || "ayppa_owner_access",
       allowlistSelect: options.allowlistSelect || configured.allowlistSelect || "user_id,owner_email,enabled",
     };
+  }
+
+  const MAGO_CONTEXT_KEYS = Object.freeze([
+    "schemaVersion",
+    "nodeId",
+    "subjectId",
+    "role",
+    "admAllowed",
+    "lequeAllowed",
+    "tenantId",
+    "propertyKeys",
+    "departments",
+  ]);
+  const MAGO_DEPARTMENTS = Object.freeze(["Waz", "Maky", "Fin", "Opy", "Jún", "Pipo"]);
+
+  function safeMagoContext(value) {
+    if (!isRecord(value) || Object.keys(value).sort().join(",") !== MAGO_CONTEXT_KEYS.slice().sort().join(",")) return null;
+    const subjectId = text(value.subjectId).toLowerCase();
+    if (value.schemaVersion !== "hive-mago-surface-v49" || value.nodeId !== "EARTH-01" || !UUID.test(subjectId)) return null;
+    if (!["owner", "broker", "client", "unassigned"].includes(value.role) || typeof value.admAllowed !== "boolean" || typeof value.lequeAllowed !== "boolean") return null;
+    if (value.tenantId !== null && typeof value.tenantId !== "string") return null;
+    if (!Array.isArray(value.propertyKeys) || value.propertyKeys.length > 200 || value.propertyKeys.some((item) => typeof item !== "string" || !item.trim() || item.trim().length > 160)) return null;
+    if (!Array.isArray(value.departments) || value.departments.length > MAGO_DEPARTMENTS.length || value.departments.some((item) => typeof item !== "string")) return null;
+    const departments = value.departments.slice();
+    const fullDepartments = departments.length === MAGO_DEPARTMENTS.length && departments.every((item, index) => item === MAGO_DEPARTMENTS[index]);
+    if (value.role === "broker" && !value.lequeAllowed) return null;
+    if (value.lequeAllowed && (value.role !== "broker" || value.tenantId === null || !fullDepartments)) return null;
+    if (!value.lequeAllowed && departments.length !== 0) return null;
+    if (value.role === "owner" && (value.admAllowed !== true || value.lequeAllowed || value.tenantId !== null || value.propertyKeys.length !== 0 || departments.length !== 0)) return null;
+    if (value.role === "client" && (value.admAllowed || value.lequeAllowed || departments.length !== 0)) return null;
+    if (value.role === "unassigned" && (value.admAllowed || value.lequeAllowed || value.tenantId !== null || value.propertyKeys.length !== 0 || departments.length !== 0)) return null;
+    return Object.freeze({
+      schemaVersion: value.schemaVersion,
+      nodeId: value.nodeId,
+      subjectId,
+      role: value.role,
+      admAllowed: value.admAllowed,
+      lequeAllowed: value.lequeAllowed,
+      tenantId: value.tenantId === null ? null : value.tenantId.trim(),
+      propertyKeys: Object.freeze(value.propertyKeys.map((item) => item.trim())),
+      departments: Object.freeze(departments),
+    });
+  }
+
+  function magoAccessUrl(settings) {
+    const endpoint = new URL(text(settings.magoAccessEndpoint) || DEFAULT_MAGO_ACCESS_ENDPOINT, currentOrigin());
+    if (endpoint.origin !== currentOrigin() || endpoint.protocol !== "https:" || endpoint.pathname !== DEFAULT_MAGO_ACCESS_ENDPOINT || endpoint.search || endpoint.hash) throw new Error("mago_access_endpoint_invalid");
+    return endpoint.toString();
   }
 
   function safeSupabaseOrigin(value) {
@@ -788,6 +838,38 @@
     return state.redirectPromise;
   }
 
+  async function requestMagoSurface(options = {}) {
+    const settings = settingsFor(options);
+    const context = contextFor(options, settings);
+    state.settings = settings;
+    if (state.context && state.context.key !== context.key) clearSnapshotOnly("mago_context_changed");
+    state.context = context;
+    if (!sessionReady()) return { status: "anonymous", context: null };
+    const token = state.token;
+    try {
+      const result = await fetchJson(magoAccessUrl(settings), {
+        method: "GET",
+        credentials: "omit",
+        redirect: "error",
+        cache: "no-store",
+        headers: { Accept: "application/json", Authorization: `Bearer ${token}` },
+        signal: options.signal,
+      });
+      if (options.signal?.aborted) throw new Error("mago_access_aborted");
+      if (token !== state.token || state.context?.key !== context.key) return { status: "anonymous", context: null };
+      const safeContext = result.response.ok ? safeMagoContext(result.body) : null;
+      if (safeContext) return { status: "authorized", context: safeContext };
+      if (result.response.status === 401 || result.response.status === 403) {
+        clearState({ removePkce: false, reason: "mago_access_rejected" });
+        return { status: result.response.status === 403 ? "denied" : "anonymous", context: null };
+      }
+      return { status: "unavailable", context: null, error: "mago_access_unavailable" };
+    } catch (error) {
+      if (options.signal?.aborted) throw error;
+      return { status: "unavailable", context: null, error: "mago_access_unavailable" };
+    }
+  }
+
   function getSnapshot(options = {}) {
     if (!state.snapshot || !state.snapshotContextKey || !sessionReady()) return null;
     try {
@@ -851,6 +933,7 @@
     ensureSession,
     getSnapshot,
     subscribe,
+    requestMagoSurface,
     requestOwnerAccess,
     clear,
     getSignedAssetUrl,

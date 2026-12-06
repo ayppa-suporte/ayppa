@@ -2,61 +2,30 @@
   "use strict";
 
   const VERSION = "mago-access-client-v49";
+  const CONSUMER_ID = "portal.mago-v49";
+  const ROUTE = "/portal";
   const DEPARTMENTS = Object.freeze(["Waz", "Maky", "Fin", "Opy", "Jún", "Pipo"]);
   const state = { status: "anonymous", context: null, error: null };
   const listeners = new Set();
   let refreshGeneration = 0;
   let refreshPromise = null;
+  let refreshController = null;
+  let boundRuntime = null;
+  let runtimeUnsubscribe = null;
+  let eventCleanups = [];
+
+  function safeState() {
+    return { status: state.status, context: state.context, error: state.error };
+  }
 
   function publish(next) {
     state.status = next.status;
     state.context = next.context || null;
     state.error = next.error || null;
-    for (const listener of listeners) {
-      try { listener({ status: state.status, context: state.context, error: state.error }); } catch {}
+    const snapshot = safeState();
+    for (const listener of [...listeners]) {
+      try { listener(snapshot); } catch {}
     }
-  }
-
-  function tokenFromValue(value) {
-    if (typeof value === "string" && value.trim()) return value;
-    if (!value || typeof value !== "object" || Array.isArray(value)) return null;
-    if (typeof value.accessToken === "string" && value.accessToken.trim()) return value.accessToken;
-    if (typeof value.access_token === "string" && value.access_token.trim()) return value.access_token;
-    if (value.session && typeof value.session === "object") return tokenFromValue(value.session);
-    if (value.data && typeof value.data === "object") return tokenFromValue(value.data.session || value.data);
-    return null;
-  }
-
-  async function readExistingToken() {
-    const candidates = [
-      globalThis.__AYPPA_SUPABASE_SESSION__,
-      globalThis.AYPPA_SUPABASE_SESSION,
-      globalThis.AYPPA_AUTH_SESSION,
-      globalThis.__AYPPA_AUTH_SESSION__,
-    ];
-    for (const candidate of candidates) {
-      if (!candidate) continue;
-      try {
-        if (typeof candidate.getAccessToken === "function") {
-          const token = tokenFromValue(await candidate.getAccessToken());
-          if (token) return token;
-        }
-        if (typeof candidate.getSession === "function") {
-          const token = tokenFromValue(await candidate.getSession());
-          if (token) return token;
-        }
-        const token = tokenFromValue(candidate);
-        if (token) return token;
-      } catch {}
-    }
-    try {
-      const client = globalThis.supabase;
-      if (client?.auth?.getSession) {
-        const token = tokenFromValue(await client.auth.getSession());
-        if (token) return token;
-      }
-    } catch {}
-    return null;
   }
 
   function validContext(value) {
@@ -66,7 +35,8 @@
     if (typeof value.subjectId !== "string" || typeof value.admAllowed !== "boolean" || typeof value.lequeAllowed !== "boolean") return null;
     if (value.tenantId !== null && typeof value.tenantId !== "string") return null;
     if (!Array.isArray(value.propertyKeys) || !Array.isArray(value.departments)) return null;
-    if (value.departments.some((item) => typeof item !== "string")) return null;
+    if (value.propertyKeys.some((item) => typeof item !== "string") || value.departments.some((item) => typeof item !== "string")) return null;
+    if (value.role === "broker" && !value.lequeAllowed) return null;
     if (value.lequeAllowed && (value.role !== "broker" || value.departments.length !== DEPARTMENTS.length || !DEPARTMENTS.every((item, index) => value.departments[index] === item))) return null;
     if (!value.lequeAllowed && value.departments.length !== 0) return null;
     return Object.freeze({
@@ -82,58 +52,97 @@
     });
   }
 
-  async function refresh() {
-    const token = await readExistingToken();
-    const ticket = ++refreshGeneration;
-    if (!token) {
-      publish({ status: "anonymous" });
-      return { status: state.status, context: state.context };
+  function runtimeOptions() {
+    return {
+      consumerId: CONSUMER_ID,
+      route: ROUTE,
+      allowedOrigins: [String(globalThis.location?.origin || "")],
+      allowedRoutes: [ROUTE],
+    };
+  }
+
+  function bindRuntime() {
+    const runtime = globalThis.AYPPA_HIVE_CURADORIA_RUNTIME;
+    if (runtime === boundRuntime) return runtime;
+    runtimeUnsubscribe?.();
+    runtimeUnsubscribe = null;
+    boundRuntime = runtime || null;
+    if (typeof runtime?.subscribe === "function") {
+      runtimeUnsubscribe = runtime.subscribe((event) => {
+        if (event?.type === "session") void refresh();
+      });
     }
-    if (refreshPromise) return refreshPromise;
-    refreshPromise = (async () => {
-      try {
-        const response = await fetch("/api/mago-access", {
-          method: "GET",
-          headers: { Accept: "application/json", Authorization: `Bearer ${token}` },
-          credentials: "omit",
-          redirect: "error",
-          cache: "no-store",
-          signal: typeof AbortSignal?.timeout === "function" ? AbortSignal.timeout(8000) : undefined,
-        });
-        const payload = await response.json().catch(() => null);
-        const context = response.ok ? validContext(payload) : null;
-        if (ticket !== refreshGeneration) return { status: state.status, context: state.context };
-        if (!context) {
-          publish({ status: response.status === 401 || response.status === 403 ? "denied" : "unavailable", error: "mago_access_unavailable" });
-          return { status: state.status, context: null };
-        }
-        publish({ status: "authorized", context });
-        return { status: state.status, context };
-      } catch {
-        if (ticket === refreshGeneration) publish({ status: "unavailable", error: "mago_access_unavailable" });
-        return { status: state.status, context: state.context };
-      } finally {
-        refreshPromise = null;
+    return runtime;
+  }
+
+  async function refresh() {
+    const ticket = ++refreshGeneration;
+    refreshController?.abort();
+    const controller = typeof AbortController === "function" ? new AbortController() : null;
+    refreshController = controller;
+    const runtime = bindRuntime();
+    const pending = (async () => {
+      if (!runtime || typeof runtime.requestMagoSurface !== "function") {
+        if (ticket === refreshGeneration) publish({ status: "anonymous" });
+        return safeState();
       }
+      try {
+        const result = await runtime.requestMagoSurface({ ...runtimeOptions(), signal: controller?.signal });
+        if (ticket !== refreshGeneration || controller?.signal.aborted) return safeState();
+        const context = result?.status === "authorized" ? validContext(result.context) : null;
+        if (context) publish({ status: "authorized", context });
+        else if (result?.status === "denied") publish({ status: "denied", error: "mago_access_denied" });
+        else if (result?.status === "unavailable") publish({ status: "unavailable", error: "mago_access_unavailable" });
+        else publish({ status: "anonymous" });
+      } catch (error) {
+        if (ticket === refreshGeneration && !controller?.signal.aborted) publish({ status: "unavailable", error: "mago_access_unavailable" });
+      }
+      return safeState();
     })();
-    return refreshPromise;
+    refreshPromise = pending;
+    try {
+      return await pending;
+    } finally {
+      if (refreshPromise === pending) refreshPromise = null;
+      if (refreshController === controller) refreshController = null;
+    }
+  }
+
+  function subscribe(listener) {
+    if (typeof listener !== "function") throw new TypeError("mago_access_listener_invalid");
+    listeners.add(listener);
+    return () => listeners.delete(listener);
+  }
+
+  function destroy() {
+    refreshGeneration += 1;
+    refreshController?.abort();
+    refreshController = null;
+    refreshPromise = null;
+    runtimeUnsubscribe?.();
+    runtimeUnsubscribe = null;
+    boundRuntime = null;
+    eventCleanups.splice(0).forEach((cleanup) => cleanup());
+    listeners.clear();
+    publish({ status: "anonymous" });
   }
 
   const api = {
     version: VERSION,
     departments: DEPARTMENTS.slice(),
     refresh,
-    getState: () => ({ status: state.status, context: state.context, error: state.error }),
-    subscribe(listener) {
-      if (typeof listener !== "function") throw new TypeError("mago_access_listener_invalid");
-      listeners.add(listener);
-      return () => listeners.delete(listener);
-    },
+    getState: safeState,
+    subscribe,
+    destroy,
   };
 
   globalThis.AYPPA_MAGO_ACCESS_V49 = Object.freeze(api);
-  const refreshEvents = ["ayppa:auth-session-changed", "supabase-auth-state-changed", "ayppa:hive-session-changed"];
-  refreshEvents.forEach((event) => globalThis.addEventListener?.(event, () => void refresh()));
-  globalThis.addEventListener?.("focus", () => void refresh());
-  globalThis.addEventListener?.("pageshow", () => void refresh());
+  const refreshEvents = ["ayppa:auth-session-changed", "supabase-auth-state-changed", "ayppa:hive-session-changed", "focus", "pageshow"];
+  refreshEvents.forEach((event) => {
+    const handler = () => { bindRuntime(); void refresh(); };
+    globalThis.addEventListener?.(event, handler);
+    eventCleanups.push(() => globalThis.removeEventListener?.(event, handler));
+  });
+  bindRuntime();
+  void refresh();
 })();

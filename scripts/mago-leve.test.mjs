@@ -36,8 +36,8 @@ test("all six implementation modules are tiny lifecycle-only ESM factories", asy
 
 test("access client never uses browser storage or decodes JWT", async () => {
   const source = await readFile(new URL("../assets/mago-access-client-v49.js", import.meta.url), "utf8");
-  assert.match(source, /credentials: "omit"/);
-  assert.match(source, /Authorization: `Bearer \$\{token\}`/);
-  assert.doesNotMatch(source, /localStorage|sessionStorage|decodeJwt|atob\(|jwt\.decode|split\("\\."\)/i);
+  assert.match(source, /requestMagoSurface/);
+  assert.doesNotMatch(source, /fetch\(|Authorization:|Bearer \$\{token\}/);
+  assert.doesNotMatch(source, /localStorage|sessionStorage|decodeJwt|atob\(|jwt\.decode|split\("\."\)/i);
   assert.doesNotMatch(source, /signIn|signUp|password|client_secret/i);
 });
