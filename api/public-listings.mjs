@@ -15,8 +15,6 @@ const PUBLIC_COLUMNS = [
   "longitude",
   "public_description",
   "photo_urls",
-  "source_url",
-  "verified_at",
 ];
 
 function publicConfiguration() {
