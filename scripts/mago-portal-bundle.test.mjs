@@ -15,10 +15,11 @@ test("React bundle remains syntactically valid", () => {
   assert.equal(check.status, 0, check.stderr || check.stdout);
 });
 
-test("LEQUE button is rendered only after the server gate grants lequeAllowed", () => {
+test("restored shell does not authorize departments or show Mago to an identified client", () => {
   assert.match(yut, /AYPPA_MAGO_ACCESS_V49/);
   assert.match(yut, /lequeAllowed/);
-  assert.match(yut, /host&&lequeAllowed&&/);
+  assert.match(yut, /host&&shellVisible&&/);
+  assert.match(yut, /shellVisible=gate\.context\?\.role!==.client./);
   assert.match(yut, /status===.authorized./);
   assert.match(yut, /lequeAllowed&&open&&/);
   assert.match(yut, /if\(!lequeAllowed\)return/);
@@ -36,7 +37,9 @@ test("selection loads only the fixed local loader and close/route cleanup is pre
   assert.match(yut, /returnToShell/);
   assert.match(yut, /stopVoice\(\);stopLeve\(\)/);
   assert.match(source, /magoVoiceAllowed/);
-  assert.match(source, /if\(!s\|\|!magoVoiceAllowed\)return null/);
+  assert.match(source, /if\(!s\|\|magoGate\.context\?\.role===.client.\)return null/);
+  assert.match(source, /function B\(\)\{if\(!magoVoiceAllowed\)/);
+  assert.match(yut, /function listen\(\)\{\s*if\(!lequeAllowed\)/);
   assert.match(yut, /backend desconectado/);
 });
 

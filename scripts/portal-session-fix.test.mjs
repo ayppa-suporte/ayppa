@@ -157,3 +157,28 @@ test("runtime source exposes the Mago bridge but keeps the token private to stat
   assert.doesNotMatch(bridgeSource, /return \{[^}]*token/);
   assert.doesNotMatch(bridgeSource, /emit\([^;]*token/);
 });
+
+test("Mago client uses each actual route and never requests an invented /portal context", async () => {
+  for (const route of ["/portal", "/crm", "/360/demo/live-studio"]) {
+    const calls = [];
+    const context = {
+      location: { origin: ORIGIN, pathname: route },
+      AYPPA_HIVE_CURADORIA_RUNTIME: {
+        subscribe() { return () => {}; },
+        async requestMagoSurface(options) {
+          calls.push(options);
+          return { status: "anonymous", context: null };
+        },
+      },
+      AbortController, Promise, Object, Array, Set, String, TypeError, Error,
+      addEventListener() {}, removeEventListener() {},
+    };
+    runInNewContext(clientSource, context);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    assert.equal(calls.length, 1);
+    assert.equal(calls[0].route, route);
+    assert.deepEqual([...calls[0].allowedRoutes], [route]);
+    assert.equal(context.AYPPA_MAGO_ACCESS_V49.getState().status, "anonymous");
+    context.AYPPA_MAGO_ACCESS_V49.destroy();
+  }
+});

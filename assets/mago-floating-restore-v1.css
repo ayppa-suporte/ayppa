@@ -1,0 +1,110 @@
+/* AYPPA — private restoration draft v2, dark-line hat. Existing dock, one Mago. */
+.ayppa-mago-fan-anchor {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  pointer-events: auto;
+}
+.ayppa-utility-dock .ayppa-mago-key {
+  display: inline-flex;
+  width: 44px !important;
+  min-width: 44px !important;
+  max-width: 44px !important;
+  height: 44px !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  align-items: center;
+  justify-content: center;
+}
+.ayppa-mago-key svg {
+  width: 23px;
+  height: 23px;
+  color: #0a1931;
+  fill: none;
+  stroke: currentColor;
+  pointer-events: none;
+}
+.ayppa-mago-compact-fan {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 176px;
+  height: 300px;
+  z-index: 10005;
+  pointer-events: auto;
+}
+.ayppa-utility-dock .ayppa-mago-petal {
+  --petal-angle: calc(-65deg + var(--petal-index) * 26deg);
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translate(calc(-118px * cos(var(--petal-angle))), calc(-50% + 118px * sin(var(--petal-angle))));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 3px;
+  border: 1px solid #d8bd87;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #d8bd87, #c9a86a 55%, #b8945f);
+  color: #0a1931;
+  box-shadow: inset 0 1px 1px #f5e8c4, 0 3px 8px #0006;
+  font: 600 10px/1.1 Arial, sans-serif;
+  cursor: pointer;
+}
+.ayppa-utility-dock .ayppa-mago-petal span {
+  position: static;
+  padding: 0;
+  transform: none;
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+}
+.ayppa-utility-dock .ayppa-mago-petal:hover {
+  filter: brightness(1.06);
+}
+.ayppa-utility-dock .ayppa-mago-key:focus-visible,
+.ayppa-utility-dock .ayppa-mago-petal:focus-visible {
+  outline: 2px solid #f1dfa9;
+  outline-offset: 3px;
+}
+.ayppa-mago-fan-anchor > .ayppa-mago-key {
+  position: relative;
+  z-index: 10006;
+}
+.ayppa-mago-fan-notice {
+  position: absolute;
+  right: 54px;
+  top: 100%;
+  width: min(250px, calc(100vw - 78px));
+  margin: 8px 0 0;
+  padding: 10px 12px;
+  border: 1px solid #c9a86a;
+  border-radius: 12px;
+  background: #0a1931;
+  color: #f5f1eb;
+  font: 12px/1.45 Arial, sans-serif;
+  pointer-events: none;
+}
+/* Client FLYP surface stays free of Mago controls; no permission is inferred. */
+body.ayppa-flyp-window-open .ayppa-utility-slot[data-utility-slot="assistant"],
+body.ayppa-flyp-window-open .ayppa-utility-slot[data-utility-slot="support"] {
+  display: none !important;
+}
+@media (max-width: 700px) {
+  .ayppa-mago-fan-anchor,
+  .ayppa-utility-dock .ayppa-mago-key {
+    width: 44px;
+    height: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ayppa-mago-petal { transition: none; }
+}

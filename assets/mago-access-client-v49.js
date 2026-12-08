@@ -55,9 +55,9 @@
   function runtimeOptions() {
     return {
       consumerId: CONSUMER_ID,
-      route: ROUTE,
+      route: String(globalThis.location?.pathname || ROUTE).replace(/\/+$/, "") || "/",
       allowedOrigins: [String(globalThis.location?.origin || "")],
-      allowedRoutes: [ROUTE],
+      allowedRoutes: [String(globalThis.location?.pathname || ROUTE).replace(/\/+$/, "") || "/"],
     };
   }
 
@@ -137,7 +137,7 @@
   };
 
   globalThis.AYPPA_MAGO_ACCESS_V49 = Object.freeze(api);
-  const refreshEvents = ["ayppa:auth-session-changed", "supabase-auth-state-changed", "ayppa:hive-session-changed", "focus", "pageshow"];
+  const refreshEvents = ["ayppa:auth-session-changed", "supabase-auth-state-changed", "ayppa:hive-session-changed", "focus", "pageshow", "ayppa:route-change", "ayppa:hive-route-change"];
   refreshEvents.forEach((event) => {
     const handler = () => { bindRuntime(); void refresh(); };
     globalThis.addEventListener?.(event, handler);
