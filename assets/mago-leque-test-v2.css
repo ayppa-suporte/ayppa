@@ -1,0 +1,20 @@
+/* AYPPA: existing floating controls, UI-only test correction. */
+.ayppa-utility-dock .ayppa-support-key.ayppa-mago-key[data-mago-global="true"] {
+  background: linear-gradient(135deg, #f1dfa9, #d4b774 38%, #a98240 72%, #ead69d) !important;
+  border-color: #f1dfa9 !important;
+  color: #0a1931 !important;
+}
+.ayppa-utility-dock .ayppa-mago-key[data-mago-global="true"] svg,
+.ayppa-utility-dock .ayppa-mago-key[data-mago-global="true"] svg * {
+  fill: none !important;
+  stroke: #0a1931 !important;
+  background: none !important;
+}
+.ayppa-utility-dock :is(.aiv-mic-button, .ayppa-mago-key, .ayppa-flyp-key, .ayppa-install-key) {
+  border-radius: 50% !important;
+  cursor: pointer;
+}
+.ayppa-utility-dock :is(.aiv-mic-button, .ayppa-mago-key, .ayppa-flyp-key, .ayppa-install-key):is(:hover, :focus-visible) {
+  outline: 2px solid #f1dfa9 !important;
+  outline-offset: 3px !important;
+}

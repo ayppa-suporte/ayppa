@@ -5,7 +5,7 @@ import { spawnSync, execFileSync } from 'node:child_process';
 import { catalog } from '../assets/mago-leque-layout-v1.js';
 
 const root = new URL('../', import.meta.url);
-const base = 'da6fa2b3c109cae860ebfc1e79b9f9d3ffe75a26';
+const base = '6e9c2cbd7d7b969c45007fcf3cba31771021cbdb';
 for (const [file, component, boundary, voice, voiceBoundary] of [
   ['assets/index-rPZ7sbNX.js', 'Yut', 'const Kut=', 'odt', 'const vO='],
   ['assets/index-DsA9xS6x.js', 'Fvt', 'function jie(', 'Xvt', 'function Zvt(']
@@ -19,16 +19,17 @@ for (const [file, component, boundary, voice, voiceBoundary] of [
     const check = spawnSync(process.execPath, ['--check', path.pathname], { encoding: 'utf8' });
     assert.equal(check.status, 0, check.stderr || check.stdout);
   });
-  test(file + ': existing access gate remains and identified clients have no Mago', () => {
-    assert.match(yut, /AYPPA_MAGO_ACCESS_V49/);
-    assert.match(yut, /host&&shellVisible&&/);
-    assert.match(yut, /role!==.client./);
-    assert.match(yut, /role===.broker./);
-    assert.match(yut, /lequeAllowed&&open&&/);
-    assert.match(yut, /if\(!liveAllowed\(\)/);
+  test(file + ': UI-only test mode bypasses layout gate, not authentication', () => {
+    assert.match(yut, /const layoutTestMode=true/);
+    assert.match(yut, /lequeAllowed=layoutTestMode\|\|authorizedLeque/);
+    assert.match(yut, /shellVisible=layoutTestMode\|\|/);
+    assert.match(yut, /if\(layoutTestMode\)return true/);
+    assert.match(yut, /role==='broker'/);
     assert.match(yut, /sessionKey,lequeAllowed,route/);
+    assert.match(yut, /Teste de layout sem cadastro/);
+    assert.doesNotMatch(yut, /setState\(|setSession\(|signIn|Authorization|cookie=/);
   });
-  test(file + ': reuses standard dialog and one card, without blurred overlay', () => {
+  test(file + ': reuses standard dialog and six functions with 24 local actions', () => {
     assert.match(yut, /r\.jsxs\((?:rn|sn),/);
     assert.match(yut, /mago-department-panel/);
     assert.match(yut, /Voltar para o Leque/);
@@ -37,14 +38,55 @@ for (const [file, component, boundary, voice, voiceBoundary] of [
     assert.doesNotMatch(yut, /mago-department-scrim|data-subopen|inert:/);
     assert.deepEqual(catalog.map(item => item.name), ['Waz', 'Maky', 'Fin', 'Opy', 'Jún', 'Pipo']);
   });
-  test(file + ': layout does not connect services, microphone, upload, memory or provider', () => {
+  test(file + ': layout has no service, microphone, upload, memory or provider calls', () => {
     assert.doesNotMatch(yut, /fetch\(|XMLHttpRequest|SpeechRecognition|type:'file'|localStorage|AYPPA_MAGO_LEVE|mago-service-request|window\.open|newbot/);
-    assert.match(yut, /Layout navegável/);
     assert.match(yut, /Nenhum microfone foi iniciado/);
   });
-  test(file + ': pre-existing global voice handler is byte-for-byte unchanged', () => {
+  test(file + ': global voice behavior unchanged except four button labels', () => {
     const original = execFileSync('git', ['show', base + ':' + file], { cwd: root, encoding: 'utf8', maxBuffer: 10 * 1024 * 1024 });
     const extract = value => { const a = value.indexOf('function ' + voice + '('); return value.slice(a, value.indexOf(voiceBoundary, a)); };
-    assert.equal(extract(source), extract(original));
+    const oldVoice = extract(original);
+    const a = oldVoice.indexOf('const H=');
+    const b = oldVoice.indexOf('onClick:B,children:', a);
+    const labels = oldVoice.slice(a, b);
+    assert.equal((labels.match(/Assistente AYPPA°/g) || []).length, 4);
+    const expected = oldVoice.slice(0, a) + labels.replaceAll('Assistente AYPPA°', 'Mago da Ayppa') + oldVoice.slice(b);
+    assert.equal(extract(source), expected);
+    assert.match(extract(source), /title:"Mago da Ayppa"/);
   });
 }
+
+test('production access handlers, loaders and catalog remain byte-identical', async () => {
+  for (const file of ['api/mago-access.mjs', 'assets/mago-access-client-v49.js', 'assets/mago-leve-loader-v49.js', 'assets/mago-leque-layout-v1.js', 'assets/mago-leque-layout-v1.css']) {
+    const expected = execFileSync('git', ['show', base + ':' + file], { cwd: root });
+    assert.deepEqual(await readFile(new URL(file, root)), expected, file);
+  }
+});
+
+test('scoped correction restores gold CRM button, transparent hat and four hover/focus rings', async () => {
+  const css = await readFile(new URL('assets/mago-leque-test-v2.css', root), 'utf8');
+  assert.match(css, /ayppa-support-key\.ayppa-mago-key\[data-mago-global="true"\]/);
+  assert.match(css, /background: linear-gradient\([^;]+!important/);
+  assert.match(css, /fill: none !important/);
+  for (const selector of ['.aiv-mic-button', '.ayppa-mago-key', '.ayppa-flyp-key', '.ayppa-install-key']) assert.ok(css.includes(selector));
+  assert.match(css, /cursor: pointer/);
+  assert.match(css, /:hover, :focus-visible/);
+  assert.match(css, /outline: 2px solid #f1dfa9 !important/);
+});
+
+test('104 shared entrypoints use one canonical URL per bundle before lazy module loading', async () => {
+  const paths = execFileSync('git', ['ls-files', '*.html'], { cwd: root, encoding: 'utf8' }).trim().split('\n');
+  let count = 0;
+  for (const path of paths) {
+    const html = await readFile(new URL(path, root), 'utf8');
+    if (!html.includes('/assets/index-rPZ7sbNX.js') && !html.includes('/assets/index-DsA9xS6x.js')) continue;
+    const match = html.match(/<script type="importmap">([^<]+)<\/script>/);
+    assert.ok(match, path);
+    const map = JSON.parse(match[1]);
+    for (const bundle of ['index-rPZ7sbNX.js', 'index-DsA9xS6x.js']) assert.equal(map.imports['/assets/' + bundle], '/assets/' + bundle + '?v=leque-test-v2', path);
+    assert.ok(html.indexOf('type="importmap"') < html.indexOf('type="module"'), path);
+    assert.equal((html.match(/mago-leque-test-v2\.css/g) || []).length, 1, path);
+    count++;
+  }
+  assert.equal(count, 104);
+});
