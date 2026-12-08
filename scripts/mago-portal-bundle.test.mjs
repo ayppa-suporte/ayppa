@@ -6,6 +6,8 @@ import { catalog } from '../assets/mago-leque-layout-v1.js';
 
 const root = new URL('../', import.meta.url);
 const base = '6e9c2cbd7d7b969c45007fcf3cba31771021cbdb';
+const clickBase = '0fb2b7958707cb057f1db65cbbdf5ac96d1d3c53';
+const clickTransforms = {"old_anchor": "className:'ayppa-mago-fan-anchor',onPointerEnter:event=>{if(event.pointerType==='mouse')openFan()},onPointerLeave:event=>{if(event.pointerType==='mouse')scheduleFanClose()},\n    onFocus:event=>{if(event.target.matches(':focus-visible'))openFan()},onBlur:event=>{if(!event.currentTarget.contains(event.relatedTarget))scheduleFanClose()},", "new_anchor": "className:'ayppa-mago-fan-anchor',\n    onBlur:event=>{if(!event.currentTarget.contains(event.relatedTarget))scheduleFanClose()},", "old_effect_template": "__R__.useEffect(()=>{if(!fanOpen)return;const onKey=event=>{if(event.key==='Escape'){event.preventDefault();event.stopPropagation();setFanOpen(false);cancelFanClose();fanTrigger.current?.focus()}};window.addEventListener('keydown',onKey);return()=>window.removeEventListener('keydown',onKey)},[fanOpen]);", "new_effect_template": "__R__.useEffect(()=>{if(!fanOpen)return;const onKey=event=>{if(event.key==='Escape'){event.preventDefault();event.stopPropagation();setFanOpen(false);cancelFanClose();fanTrigger.current?.focus()}};const onOutside=event=>{if(!fanTrigger.current?.closest('.ayppa-mago-fan-anchor')?.contains(event.target)){setFanOpen(false);cancelFanClose()}};window.addEventListener('keydown',onKey);document.addEventListener('pointerdown',onOutside);return()=>{window.removeEventListener('keydown',onKey);document.removeEventListener('pointerdown',onOutside)}},[fanOpen]);"};
 for (const [file, component, boundary, voice, voiceBoundary] of [
   ['assets/index-rPZ7sbNX.js', 'Yut', 'const Kut=', 'odt', 'const vO='],
   ['assets/index-DsA9xS6x.js', 'Fvt', 'function jie(', 'Xvt', 'function Zvt(']
@@ -18,6 +20,19 @@ for (const [file, component, boundary, voice, voiceBoundary] of [
   test(file + ': compiled bundle stays syntactically valid', () => {
     const check = spawnSync(process.execPath, ['--check', path.pathname], { encoding: 'utf8' });
     assert.equal(check.status, 0, check.stderr || check.stdout);
+  });
+  test(file + ': only trigger events change; click/touch/native keyboard toggle without hover opening', () => {
+    const before = execFileSync('git', ['show', clickBase + ':' + file], { cwd: root, encoding: 'utf8', maxBuffer: 10 * 1024 * 1024 });
+    const react = component === 'Yut' ? 'x' : 'S';
+    const expected = before.replace(clickTransforms.old_anchor, clickTransforms.new_anchor).replace(clickTransforms.old_effect_template.replaceAll('__R__', react), clickTransforms.new_effect_template.replaceAll('__R__', react));
+    assert.equal(source, expected);
+    const start = yut.indexOf("className:'ayppa-mago-fan-anchor'");
+    const anchor = yut.slice(start, yut.indexOf('children:[', start));
+    assert.doesNotMatch(anchor, /onPointerEnter|onPointerLeave|onFocus:/);
+    assert.match(yut, /setFanOpen\(value=>!value\)/);
+    assert.match(yut, /document\.addEventListener\('pointerdown',onOutside\)/);
+    assert.match(yut, /document\.removeEventListener\('pointerdown',onOutside\)/);
+    assert.match(yut, /aria-expanded/);
   });
   test(file + ': UI-only test mode bypasses layout gate, not authentication', () => {
     assert.match(yut, /const layoutTestMode=true/);
@@ -83,7 +98,7 @@ test('104 shared entrypoints use one canonical URL per bundle before lazy module
     const match = html.match(/<script type="importmap">([^<]+)<\/script>/);
     assert.ok(match, path);
     const map = JSON.parse(match[1]);
-    for (const bundle of ['index-rPZ7sbNX.js', 'index-DsA9xS6x.js']) assert.equal(map.imports['/assets/' + bundle], '/assets/' + bundle + '?v=leque-test-v2', path);
+    for (const bundle of ['index-rPZ7sbNX.js', 'index-DsA9xS6x.js']) assert.equal(map.imports['/assets/' + bundle], '/assets/' + bundle + '?v=leque-click-v6', path);
     assert.ok(html.indexOf('type="importmap"') < html.indexOf('type="module"'), path);
     assert.equal((html.match(/mago-leque-test-v2\.css/g) || []).length, 1, path);
     count++;

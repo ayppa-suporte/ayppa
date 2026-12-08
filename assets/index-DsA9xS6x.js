@@ -5109,7 +5109,7 @@ function Fvt(){
   S.useEffect(()=>{drafts.current={};setText('');setNotice('');setOpen(false);setSelected(null);setActionId(null);setFanOpen(false)},[sessionKey,lequeAllowed,route]);
   S.useEffect(()=>{if(!selected)return;const timer=setTimeout(()=>heading.current?.focus(),0);return()=>clearTimeout(timer)},[selected]);
   S.useEffect(()=>()=>clearTimeout(fanTimer.current),[]);
-  S.useEffect(()=>{if(!fanOpen)return;const onKey=event=>{if(event.key==='Escape'){event.preventDefault();event.stopPropagation();setFanOpen(false);cancelFanClose();fanTrigger.current?.focus()}};window.addEventListener('keydown',onKey);return()=>window.removeEventListener('keydown',onKey)},[fanOpen]);
+  S.useEffect(()=>{if(!fanOpen)return;const onKey=event=>{if(event.key==='Escape'){event.preventDefault();event.stopPropagation();setFanOpen(false);cancelFanClose();fanTrigger.current?.focus()}};const onOutside=event=>{if(!fanTrigger.current?.closest('.ayppa-mago-fan-anchor')?.contains(event.target)){setFanOpen(false);cancelFanClose()}};window.addEventListener('keydown',onKey);document.addEventListener('pointerdown',onOutside);return()=>{window.removeEventListener('keydown',onKey);document.removeEventListener('pointerdown',onOutside)}},[fanOpen]);
   S.useEffect(()=>{const onOpen=event=>{if(!liveAllowed())return;event.preventDefault();setFanOpen(false);setOpen(true)};window.addEventListener(Rie,onOpen);return()=>window.removeEventListener(Rie,onOpen)},[sessionKey,lequeAllowed]);
   function composer(){return r.jsxs('form',{className:'mago-leque-composer',onSubmit:event=>{event.preventDefault();showPending('text')},children:[
     r.jsx('button',{type:'button',className:'mago-leque-attach','aria-label':'Anexos — integração futura',onClick:()=>showPending('attachment'),children:'+'}),
@@ -5121,8 +5121,8 @@ function Fvt(){
   const primary=department?.actions.find(item=>item.id===department.primary);
   return r.jsxs(r.Fragment,{children:[host&&shellVisible&&Bc.createPortal(r.jsxs('div',{
     'data-layout-test-mode':layoutTestMode?'true':'false',
-    className:'ayppa-mago-fan-anchor',onPointerEnter:event=>{if(event.pointerType==='mouse')openFan()},onPointerLeave:event=>{if(event.pointerType==='mouse')scheduleFanClose()},
-    onFocus:event=>{if(event.target.matches(':focus-visible'))openFan()},onBlur:event=>{if(!event.currentTarget.contains(event.relatedTarget))scheduleFanClose()},
+    className:'ayppa-mago-fan-anchor',
+    onBlur:event=>{if(!event.currentTarget.contains(event.relatedTarget))scheduleFanClose()},
     children:[r.jsx('button',{
       ref:fanTrigger,type:'button',className:'ayppa-support-key ayppa-mago-key'+(crm?' crm-support-key':''),'data-mago-global':'true','data-action':'ayppa-support','data-crm-route':crm?'true':void 0,
       'aria-label':'Abrir Leque do Mago','aria-haspopup':'true','aria-expanded':fanOpen,'aria-controls':'ayppa-mago-compact-fan',title:'Leque do Mago',

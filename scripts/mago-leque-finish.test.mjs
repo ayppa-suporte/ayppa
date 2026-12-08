@@ -4,10 +4,10 @@ import { readFile } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 
 const root = new URL('../', import.meta.url);
-const base = '937ef95fb9663f623d3bf088a101e74374d6d358';
+const base = '0fb2b7958707cb057f1db65cbbdf5ac96d1d3c53';
 const cssPath = 'assets/mago-leque-finish-v3.css';
 const css = await readFile(new URL(cssPath, root), 'utf8');
-const original = path => execFileSync('git', ['show', base + ':' + path], { cwd: root, encoding: 'utf8' });
+const original = path => execFileSync('git', ['show', base + ':' + path], { cwd: root, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 });
 const prefix = '.ayppa-dialog.ayppa-support-dialog.ayppa-mago-leque-dialog.mago-layout-v1';
 const block = selector => css.slice(css.indexOf(selector + ' {')).split('}')[0];
 
@@ -16,7 +16,7 @@ test('approved navy leather remains on dialog, header/body, composer and notice'
   for (const selector of [prefix, prefix + ' > header,\n' + prefix + ' > .ayppa-dialog-body', prefix + ' :is(.mago-leque-composer, .mago-leque-notice)']) {
     const old = original(cssPath);
     const previousBlock = old.slice(old.indexOf(selector + ' {')).split('}')[0];
-    const expected = previousBlock.replace('  --mago-finish-navy: #0a0c10;', '  --mago-finish-navy: #0a0c10;\n  --mago-finish-card: #0a1931;\n  --mago-finish-command: #234463;');
+    const expected = previousBlock;
     assert.equal(block(selector), expected);
   }
 });
@@ -56,23 +56,25 @@ test('enabled buttons have motion and shine on hover/click, visible keyboard foc
   assert.match(css, /transition: none !important;\n    transform: none !important/);
 });
 
-test('104 HTML change only the version query of the finishing stylesheet', async () => {
+test('104 HTML change only canonical JavaScript queries; all finishing CSS queries stay intact', async () => {
   const paths = execFileSync('git', ['ls-files', '*.html'], { cwd: root, encoding: 'utf8' }).trim().split('\n');
   let count = 0;
   for (const path of paths) {
     const old = original(path);
-    const current = await readFile(new URL(path, root), 'utf8');
-    const previous = 'mago-leque-finish-v3.css?v=leque-dark-v4';
-    if (!old.includes(previous)) { assert.equal(current, old); continue; }
-    assert.equal(current, old.replace(previous, 'mago-leque-finish-v3.css?v=leque-materials-v5'));
-    count++;
+    let expected = old;
+    for (const bundle of ['index-rPZ7sbNX.js', 'index-DsA9xS6x.js']) expected = expected.replaceAll(bundle + '?v=leque-test-v2', bundle + '?v=leque-click-v6');
+    assert.equal(await readFile(new URL(path, root), 'utf8'), expected);
+    if (expected !== old) count++;
   }
   assert.equal(count, 104);
 });
 
-test('exact scope is finishing CSS, its 104 HTML queries and this test; no JavaScript, data or API changes', () => {
+test('scope is two event patches, 104 HTML bundle queries and two tests; every CSS stays byte-identical', async () => {
   const changed = execFileSync('git', ['diff', '--name-only'], { cwd: root, encoding: 'utf8' }).trim().split('\n').filter(Boolean);
-  assert.equal(changed.length, 106);
-  assert.ok(changed.every(path => path.endsWith('.html') || path === cssPath || path === 'scripts/mago-leque-finish.test.mjs'));
+  const allowed = ['assets/index-rPZ7sbNX.js', 'assets/index-DsA9xS6x.js', 'scripts/mago-leque-finish.test.mjs', 'scripts/mago-portal-bundle.test.mjs'];
+  assert.equal(changed.length, 108);
+  assert.ok(changed.every(path => path.endsWith('.html') || allowed.includes(path)));
+  const styles = execFileSync('git', ['ls-files', '*.css'], { cwd: root, encoding: 'utf8' }).trim().split('\n');
+  for (const path of styles) assert.equal(await readFile(new URL(path, root), 'utf8'), original(path), path);
   assert.equal(execFileSync('git', ['ls-files', '--others', '--exclude-standard'], { cwd: root, encoding: 'utf8' }).trim(), '');
 });
