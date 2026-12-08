@@ -1,6 +1,8 @@
 /* AYPPA: materiais existentes, restritos às seis subtelas do Leque. */
 .ayppa-dialog.ayppa-support-dialog.ayppa-mago-leque-dialog.mago-layout-v1 {
   --mago-finish-navy: #0a0c10;
+  --mago-finish-card: #0a1931;
+  --mago-finish-command: #234463;
   --mago-finish-ivory: #f5f1e8;
   --mago-finish-wire: #f1dfa9;
   --mago-finish-leather: url('/assets/leather-navy-fine.webp');
@@ -27,11 +29,8 @@
   box-shadow: 0 1px 5px #f1dfa926 !important;
 }
 .ayppa-dialog.ayppa-support-dialog.ayppa-mago-leque-dialog.mago-layout-v1 :is(.mago-leque-card, .mago-department-panel, .mago-layout-detail) {
-  background-color: var(--mago-finish-navy) !important;
-  background-image: linear-gradient(#0a0c1099, #0a0c1099), var(--mago-finish-leather) !important;
-  background-size: auto, 920px 920px !important;
-  background-position: center, center !important;
-  background-repeat: repeat, repeat !important;
+  background-color: var(--mago-finish-card) !important;
+  background-image: none !important;
   border: 1px solid var(--mago-finish-wire) !important;
   box-shadow: inset 0 1px 0 #f5e8c459, 0 0 5px #f1dfa926, 0 8px 18px #0004 !important;
   color: var(--mago-finish-ivory) !important;
@@ -43,14 +42,21 @@
   color: var(--mago-finish-ivory) !important;
 }
 .ayppa-dialog.ayppa-support-dialog.ayppa-mago-leque-dialog.mago-layout-v1 button:not(.mago-leque-card) {
+  background-color: var(--mago-finish-command) !important;
+  background-image: none !important;
+  background-size: auto !important;
+  background-blend-mode: normal !important;
+  border: 1px solid var(--mago-finish-wire) !important;
+  color: var(--mago-finish-ivory) !important;
+  box-shadow: inset 0 1px 0 #ffffff1a, 0 0 5px #f1dfa940 !important;
+  cursor: pointer;
+}
+.ayppa-dialog.ayppa-support-dialog.ayppa-mago-leque-dialog.mago-layout-v1 .mago-department-bottom button {
   background-color: #d4b774 !important;
   background-image: var(--mago-finish-gold) !important;
-  background-size: auto !important;
   background-blend-mode: soft-light, normal !important;
-  border: 1px solid var(--mago-finish-wire) !important;
   color: #10263f !important;
   box-shadow: inset 0 1px 0 #fff4cfb3, inset 0 -1px 0 #80602b80, 0 0 4px #f1dfa933 !important;
-  cursor: pointer;
 }
 .ayppa-dialog.ayppa-support-dialog.ayppa-mago-leque-dialog.mago-layout-v1 .mago-department-actions {
   gap: 9px;
@@ -62,11 +68,34 @@
   color: inherit !important;
   stroke: currentColor !important;
 }
-.ayppa-dialog.ayppa-support-dialog.ayppa-mago-leque-dialog.mago-layout-v1 button:not(.mago-leque-card):is(:hover, :focus-visible, [aria-pressed="true"]) {
+.ayppa-dialog.ayppa-support-dialog.ayppa-mago-leque-dialog.mago-layout-v1 button {
+  transition: transform .18s ease, filter .18s ease, box-shadow .18s ease;
+}
+.ayppa-dialog.ayppa-support-dialog.ayppa-mago-leque-dialog.mago-layout-v1 button:not(:disabled):is(:focus-visible, [aria-pressed="true"]) {
   border-color: #fff1c2 !important;
   outline: 1px solid #fff1c2 !important;
   outline-offset: 2px;
-  box-shadow: inset 0 1px 0 #fff4cf, 0 0 7px #f1dfa966 !important;
+  box-shadow: inset 0 1px 0 #fff4cf66, 0 0 12px #f1dfa980 !important;
+}
+@media (hover: hover) {
+  .ayppa-dialog.ayppa-support-dialog.ayppa-mago-leque-dialog.mago-layout-v1 button:not(:disabled):hover {
+    transform: translateY(-2px);
+    filter: brightness(1.08);
+    border-color: #fff1c2 !important;
+    box-shadow: inset 0 1px 0 #fff4cf66, 0 0 12px #f1dfa980 !important;
+  }
+}
+.ayppa-dialog.ayppa-support-dialog.ayppa-mago-leque-dialog.mago-layout-v1 button:not(:disabled):active {
+  transform: translateY(1px) scale(.985);
+  filter: brightness(1.2);
+  border-color: #fff1c2 !important;
+  box-shadow: inset 0 0 10px #f1dfa955, 0 0 16px #f1dfa999 !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ayppa-dialog.ayppa-support-dialog.ayppa-mago-leque-dialog.mago-layout-v1 button {
+    transition: none !important;
+    transform: none !important;
+  }
 }
 .ayppa-dialog.ayppa-support-dialog.ayppa-mago-leque-dialog.mago-layout-v1 button:disabled {
   cursor: default;
