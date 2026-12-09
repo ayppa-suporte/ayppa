@@ -1,0 +1,7 @@
+
+/* AYPPA: keep the same platform floating column inside Collections, over media. */
+dialog.collections-dialog:has(>[data-ayppa-support-portal]>.ayppa-utility-dock){padding-bottom:0!important}
+dialog.collections-dialog .ayppa-utility-dock{position:fixed!important;inset:50% max(12px,env(safe-area-inset-right)) auto auto!important;display:flex!important;flex-direction:column!important;align-items:center!important;gap:28px!important;transform:translateY(-50%)!important;z-index:10000!important}
+@media(max-width:700px){dialog.collections-dialog .ayppa-utility-dock{right:max(24px,env(safe-area-inset-right))!important;gap:14px!important}}
+.broker-network-design.is-workspace.is-desktop .broker-header-action{margin-left:auto;min-width:0;max-width:calc((100% - 420px)/2 - 60px)}
+.broker-header-action .broker-network-account-button{max-width:100%;white-space:normal;overflow-wrap:anywhere}
