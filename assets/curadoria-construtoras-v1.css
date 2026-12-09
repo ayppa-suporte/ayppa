@@ -1,0 +1,120 @@
+/* Rascunho v2: somente o índice existente de Curadoria / Construtoras. */
+.curation-index-page .showcase-return {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  overflow: hidden;
+  min-height: 44px;
+  height: auto;
+  max-width: 100%;
+  padding: 10px 14px !important;
+  border: 1px solid #fff0c4 !important;
+  border-radius: 8px !important;
+  background: linear-gradient(155deg, #f1dfa9, #d4b774, #a98240 68%, #ead69d) !important;
+  background-clip: padding-box !important;
+  color: #10263f !important;
+  font-family: Inter, Arial, sans-serif;
+  font-size: 11px;
+  line-height: 1.4;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  box-shadow: inset 0 0 0 1px #c9a86a, inset 0 1px #ffffffad, inset 0 -1px #5b411866, 0 2px 6px #00000052 !important;
+  transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
+}
+.curation-index-page .showcase-return::before,
+.curation-index-page .showcase-return::after {
+  content: none !important;
+  display: none !important;
+}
+.curation-index-page .showcase-return:is(:hover, :focus-visible, :active) {
+  border-color: #fff4da !important;
+  background: linear-gradient(155deg, #f8e9bd, #dfc582, #b28c49 68%, #f0dca7) !important;
+  box-shadow: inset 0 0 0 1px #fff0c4, inset 0 1px #fff8e8, 0 3px 9px #00000052 !important;
+  transform: translateY(-1px);
+}
+.curation-index-page .showcase-return:focus-visible {
+  outline: 2px solid #f0d48f;
+  outline-offset: 3px;
+}
+.curation-index-page .showcase-brand h1 {
+  font-family: Cinzel, Georgia, 'Times New Roman', serif;
+  font-weight: 600;
+  letter-spacing: .04em;
+  line-height: 1.5;
+  color: #f1dfa9;
+}
+/* O filho .ayppa-brand-copy vem do mesmo componente de VITRINE.
+   Gradiente, sombras, recorte de texto e fio tipográfico são os oficiais. */
+.curation-index-page .showcase-brand p {
+  color: #dddddd;
+  -webkit-text-fill-color: #dddddd;
+  opacity: 1;
+  background: none;
+  text-shadow: 0 1px 3px #000;
+}
+.curation-index-page[lang='ar-AE'] .showcase-brand h1 {
+  font-family: Inter, Arial, sans-serif;
+  letter-spacing: normal;
+}
+.curation-index-page .showcase-languages {
+  position: absolute;
+  z-index: 60;
+  top: 22%;
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: min(300px, calc(100vw - 32px));
+  max-width: calc(100vw - 32px);
+  max-height: min(400px, calc(100dvh - 32px));
+  overflow-y: auto;
+  gap: 5px;
+  padding: 8px;
+  border: 1px solid #f0d48f;
+  border-radius: 10px;
+  background: #0a1931;
+  box-shadow: 0 10px 24px #00000057, inset 0 0 0 1px #ffffff0f;
+  line-height: 1.3;
+  text-align: start;
+}
+.curation-index-page .showcase-languages button {
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px;
+  border: 1px solid #c9a86a80;
+  border-radius: 8px;
+  color: #fff4dc;
+  font-family: Inter, Arial, sans-serif;
+  font-size: 12px;
+  line-height: 1.3;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.curation-index-page .showcase-languages button[aria-checked='true'],
+.curation-index-page .showcase-languages button:hover {
+  border-color: #fff0c4;
+  background: #1b304d;
+  color: #fff4dc;
+}
+.curation-index-page .showcase-languages button:focus-visible {
+  outline: 2px solid #f0d48f;
+  outline-offset: -3px;
+}
+.curation-index-page .showcase-languages .curation-language-close {
+  grid-column: 1 / -1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .curation-index-page .showcase-return {
+    transition: none;
+  }
+  .curation-index-page .showcase-return:is(:hover, :focus-visible, :active) {
+    transform: none;
+  }
+}
