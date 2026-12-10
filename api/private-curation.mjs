@@ -88,13 +88,15 @@ function queryParameters(request) {
   } catch {
     return null;
   }
-  const permitted = new Set(["limit", "offset", "view"]);
+  const permitted = new Set(["limit", "offset", "view", "kind"]);
   if ([...params.keys()].some(key => !permitted.has(key) || params.getAll(key).length !== 1)) return null;
   const limit = integerParameter(params.get("limit"), 10, 10, 1);
   const offset = integerParameter(params.get("offset"), 0, 10000, 0);
   const view = params.get("view") ?? "drafts";
   if (limit === null || offset === null || !["drafts", "rejections"].includes(view)) return null;
-  return { limit, offset, view };
+  const kind = params.get("kind");
+  if (kind !== null && (kind !== "obra" || view !== "drafts")) return null;
+  return { limit, offset, view, kind };
 }
 
 function sameOrigin(request) {
@@ -200,6 +202,7 @@ function projectDisplayData(data) {
     development: safeText(data.enterprise_name),
     unit: safeText(data.unit_code),
     block: safeText(data.block),
+    ...((data.record_kind === "obra" || data.property_type === "obra") ? { recordKind: "obra" } : {}),
   };
 }
 
@@ -367,6 +370,7 @@ export function createPrivateCurationHandler({
       recordsUrl.searchParams.set("owner_id", `eq.${ownerId}`);
       recordsUrl.searchParams.set("order", isDraftView ? "created_at.desc,id.asc" : "created_at.desc,job_id.desc,source_index.asc");
       if (!isDraftView) recordsUrl.searchParams.set("status", "eq.rejected");
+      if (params.kind === "obra") recordsUrl.searchParams.set("or", "(data->>record_kind.eq.obra,data->>property_type.eq.obra)");
       recordsUrl.searchParams.set("limit", String(params.limit));
       recordsUrl.searchParams.set("offset", String(params.offset));
 

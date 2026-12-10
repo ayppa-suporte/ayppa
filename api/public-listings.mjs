@@ -64,13 +64,15 @@ export default async function handler(request, response) {
   }
   const params = new URL(request.url || "/", "https://portal.invalid")
     .searchParams;
-  const permitted = new Set(["limit", "offset"]);
+  const permitted = new Set(["limit", "offset", "kind"]);
   if (
     [...params.keys()].some(
       key => !permitted.has(key) || params.getAll(key).length !== 1
     )
   )
     return json(response, 400, { error: "invalid_parameters" });
+  const kind = params.get("kind");
+  if (kind !== null && kind !== "obra") return json(response, 400, { error: "invalid_parameters" });
   const limit = integerParameter(params.get("limit"), 24, 50);
   const offset = integerParameter(params.get("offset"), 0, 100000);
   if (limit === null || limit < 1 || offset === null)
@@ -85,6 +87,7 @@ export default async function handler(request, response) {
   );
   endpoint.searchParams.set("select", PUBLIC_COLUMNS.join(","));
   endpoint.searchParams.set("published", "eq.true");
+  if (kind === "obra") endpoint.searchParams.set("property_type", "eq.obra");
   endpoint.searchParams.set("order", "id.asc");
   endpoint.searchParams.set("limit", String(limit + 1));
   endpoint.searchParams.set("offset", String(offset));

@@ -1,0 +1,201 @@
+/* BROKER-CONSTRUTORA-LIVE-v1 — somente esta subtela e seu card de origem. */
+.ayppa-dialog.broker-dialog.broker-construction-dialog{
+ display:flex!important;flex-direction:column;box-sizing:border-box;
+ width:calc(100vw - 32px)!important;max-width:calc(100vw - 32px)!important;
+ height:calc(100dvh - 32px)!important;max-height:calc(100dvh - 32px)!important;
+ inset:0!important;margin:16px auto!important;padding:0!important;overflow:hidden;
+ border:1px solid #c9a86a99;border-radius:12px;color:#dddddd;
+ box-shadow:0 16px 60px #0009,inset 0 1px 0 #f1dfa944;
+}
+.ayppa-dialog.broker-dialog.broker-construction-dialog.broker-construction-dialog{
+ background-color:#0a0c10!important;
+ background-image:linear-gradient(#0a0c1099,#0a0c1099),var(--ayppa-leather,url(/assets/leather-navy-fine.webp))!important;
+ background-size:auto,920px 920px!important;background-repeat:repeat!important;
+}
+.ayppa-dialog.broker-construction-dialog *{box-sizing:border-box;min-width:0}
+.ayppa-dialog.broker-construction-dialog>header{
+ display:flex;align-items:center;justify-content:space-between;min-height:70px;height:auto;gap:16px;
+ padding:16px 24px;border-bottom:1px solid #c9a86a66;background:transparent!important;
+}
+.ayppa-dialog.broker-construction-dialog>header h2{
+ margin:0;padding:0;max-width:calc(100% - 48px);border:0;box-shadow:none;
+ font-family:"Cinzel",Georgia,"Times New Roman",serif!important;font-size:24px!important;font-weight:600!important;
+ line-height:1.35;letter-spacing:.04em;white-space:normal;overflow-wrap:anywhere;text-align:start;
+ color:#f1dfa9!important;background:linear-gradient(180deg,#f1dfa9,#ead69d 34%,#d4b774 70%,#f1dfa9)!important;
+ background-clip:text!important;-webkit-background-clip:text!important;-webkit-text-fill-color:transparent!important;
+ text-shadow:0 1px 0 rgb(96 67 31 / 55%),0 2px 2px rgb(0 0 0 / 45%)!important;-webkit-text-stroke:.1px #d4b774;
+}
+.ayppa-dialog.broker-construction-dialog:has([lang="ar-AE"])>header h2{font-family:Inter,Arial,sans-serif!important;letter-spacing:normal}
+.ayppa-dialog.broker-construction-dialog>header>button{
+ display:grid;place-items:center;flex:0 0 40px;width:40px;height:40px;margin:0;padding:0;
+ border:1px solid #f1dfa988;border-radius:50%;background:#10263f!important;color:#f1dfa9;cursor:pointer;font-size:24px;
+}
+.ayppa-dialog.broker-dialog.broker-construction-dialog>.ayppa-dialog-body{
+ flex:1;min-height:0;height:auto!important;max-height:none!important;display:block;
+ padding:18px 78px 24px 22px;overflow-x:hidden;overflow-y:auto;background:transparent!important;
+ overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#c9a86a #0a0c10;
+}
+.ayppa-dialog.broker-construction-dialog .broker-construction-preview{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;min-width:0}
+.ayppa-dialog.broker-construction-dialog .broker-construction-toolbar{
+ display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:0 0 2px;min-width:0;
+}
+.ayppa-dialog.broker-construction-dialog :is(.broker-construction-state,.broker-construction-off){
+ display:inline-flex;align-items:center;width:fit-content;max-width:100%;min-height:28px;padding:5px 10px;
+ border:1px solid #c9a86a77;border-radius:30px;background:#10263f;color:#dddddd;font-size:12px;line-height:1.4;
+}
+.ayppa-dialog.broker-construction-dialog .broker-construction-off{color:#b8c3d2}
+.ayppa-dialog.broker-construction-dialog .broker-construction-state{margin-inline-end:auto}
+.ayppa-dialog.broker-dialog.broker-construction-dialog :is(.broker-construction-status-card,.broker-construction-media-card,.broker-construction-disclosure-card){
+ min-width:0;margin:0;border:1px solid #c9a86a88;border-radius:12px;background:#0a1931!important;
+ box-shadow:inset 0 1px #f1dfa922,0 7px 18px #020a1830;
+}
+.ayppa-dialog.broker-construction-dialog .broker-construction-status-card{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;padding:16px 18px}
+.ayppa-dialog.broker-construction-dialog .broker-construction-record-title{display:grid;gap:7px;overflow-wrap:anywhere}
+.ayppa-dialog.broker-construction-dialog .broker-construction-record-title strong{color:#f1dfa9;font-size:20px;line-height:1.4}
+.ayppa-dialog.broker-construction-dialog .broker-construction-record-title span{color:#dddddd;font-size:14px;line-height:1.5}
+.ayppa-dialog.broker-construction-dialog .broker-construction-picker{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px;color:#dddddd;font-size:13px}
+.ayppa-dialog.broker-construction-dialog select{width:100%;max-width:100%;min-height:44px;padding:10px;border:1px solid #c9a86a88;border-radius:6px;background:#10263f;color:#dddddd;font:inherit}
+.ayppa-dialog.broker-construction-dialog .broker-construction-media-card{padding:10px}
+.ayppa-dialog.broker-dialog.broker-construction-dialog .broker-video-surface{
+ position:relative;display:grid;place-items:center;min-height:300px;height:clamp(300px,46dvh,540px);
+ overflow:hidden;border:1px solid #c9a86a99;border-radius:8px;background:#07121f!important;
+}
+.ayppa-dialog.broker-construction-dialog .broker-video-surface img{width:100%;height:100%;max-height:100%;object-fit:contain}
+.ayppa-dialog.broker-construction-dialog .broker-video-surface:fullscreen{height:100%;background:#07121f!important}
+.ayppa-dialog.broker-construction-dialog .broker-construction-no-media{display:grid;place-items:center;gap:16px;color:#b8c3d2;text-align:center;padding:36px 14px}
+.ayppa-dialog.broker-construction-dialog .broker-construction-no-media strong{font:600 clamp(20px,3vw,40px)/1.4 "Cinzel",Georgia,serif;letter-spacing:.08em}
+.ayppa-dialog.broker-construction-dialog [lang="ar-AE"] .broker-construction-no-media strong{font-family:Inter,Arial,sans-serif;letter-spacing:normal}
+.ayppa-dialog.broker-construction-dialog .broker-media-status{position:absolute;bottom:10px;left:10px;right:10px;width:fit-content;max-width:calc(100% - 20px);padding:7px 10px;border:1px solid #c9a86a66;border-radius:6px;background:#0a1931eb!important;color:#dddddd;font-size:12px;line-height:1.4;overflow-wrap:anywhere}
+.ayppa-dialog.broker-construction-dialog .broker-video-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 2px 0}
+.ayppa-dialog.broker-construction-dialog .broker-construction-real-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.ayppa-dialog.broker-construction-dialog .broker-construction-real-metrics>div{display:grid;gap:7px;padding:14px 16px;border:1px solid #c9a86a88;border-radius:10px;background:#0a1931;box-shadow:inset 0 1px #f1dfa922}
+.ayppa-dialog.broker-construction-dialog .broker-construction-real-metrics strong{font-size:24px;letter-spacing:.02em;color:#f1dfa9}
+.ayppa-dialog.broker-construction-dialog .broker-construction-real-metrics span{font-size:13px;line-height:1.5;color:#dddddd}
+.ayppa-dialog.broker-construction-dialog .broker-construction-disclosure-card{display:grid;gap:8px;padding:14px 16px;color:#dddddd;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.ayppa-dialog.broker-construction-dialog small{color:#b8c3d2;font-size:12px;line-height:1.5;white-space:normal;overflow-wrap:anywhere}
+.ayppa-dialog.broker-construction-dialog code{font-size:11px;overflow-wrap:anywhere}
+.ayppa-dialog.broker-construction-dialog .broker-outline-button{
+ position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;max-width:100%;
+ padding:10px 16px;border:1px solid #f1dfa9;border-radius:7px;background:#10263f!important;color:#f1dfa9!important;
+ box-shadow:inset 0 1px 0 #f1dfa933;font:600 13px/1.4 Inter,Arial,sans-serif;white-space:normal;cursor:pointer;
+ transition:transform .16s ease,filter .16s ease,box-shadow .16s ease;
+}
+.ayppa-dialog.broker-construction-dialog :is(button,select):focus-visible{outline:2px solid #f1dfa9;outline-offset:3px}
+.ayppa-dialog.broker-construction-dialog button:not(:disabled):hover{transform:translateY(-2px);filter:brightness(1.08);box-shadow:0 0 8px #c9a86a33}
+.ayppa-dialog.broker-construction-dialog button:not(:disabled):active{transform:translateY(0) scale(.98)}
+.ayppa-dialog.broker-construction-dialog button:disabled{opacity:.55;cursor:not-allowed}
+.ayppa-dialog.broker-dialog.broker-construction-dialog .ayppa-utility-dock{
+ position:fixed!important;top:50%!important;right:max(12px,env(safe-area-inset-right))!important;bottom:auto!important;left:auto!important;
+ display:flex!important;flex-direction:column!important;align-items:center!important;gap:28px!important;width:max-content!important;height:auto!important;
+ transform:translateY(-50%)!important;z-index:10000!important;
+}
+.broker-construction-hub .broker-real-hub-state{background:#0a1931;border-color:#c9a86a88;overflow:hidden;padding:12px}
+.broker-construction-hub .broker-real-hub-state strong{display:block;max-width:100%;overflow-wrap:anywhere;font-size:14px;line-height:1.5}
+@media(max-width:900px){
+ .ayppa-dialog.broker-dialog.broker-construction-dialog{width:calc(100vw - 16px)!important;max-width:calc(100vw - 16px)!important;height:calc(100dvh - 16px)!important;max-height:calc(100dvh - 16px)!important;margin:8px auto!important;border-radius:10px}
+ .ayppa-dialog.broker-construction-dialog>header{min-height:64px;padding:12px 14px;gap:10px}
+ .ayppa-dialog.broker-construction-dialog>header h2{font-size:18px!important}
+ .ayppa-dialog.broker-dialog.broker-construction-dialog>.ayppa-dialog-body{padding:12px 68px 20px 12px}
+ .ayppa-dialog.broker-construction-dialog .broker-construction-status-card{padding:14px}
+ .ayppa-dialog.broker-construction-dialog .broker-construction-picker{grid-template-columns:minmax(0,1fr);gap:8px}
+ .ayppa-dialog.broker-construction-dialog .broker-construction-real-metrics{gap:8px}
+ .ayppa-dialog.broker-construction-dialog .broker-construction-real-metrics>div{padding:12px}
+}
+@media(max-width:700px){
+ .ayppa-dialog.broker-dialog.broker-construction-dialog .ayppa-utility-dock{right:max(24px,env(safe-area-inset-right))!important;gap:14px!important}
+ .ayppa-dialog.broker-dialog.broker-construction-dialog>.ayppa-dialog-body{padding-right:64px}
+ .ayppa-dialog.broker-construction-dialog .broker-construction-real-metrics{grid-template-columns:minmax(0,1fr)}
+ .ayppa-dialog.broker-construction-dialog .broker-construction-real-metrics>div{grid-template-columns:minmax(0,1fr) auto;align-items:center}
+ .ayppa-dialog.broker-construction-dialog .broker-construction-real-metrics strong{font-size:20px}
+ .ayppa-dialog.broker-construction-dialog .broker-construction-real-metrics small{grid-column:1 / -1}
+ .ayppa-dialog.broker-construction-dialog .broker-construction-toolbar>.broker-outline-button{flex:1 1 100%}
+ .ayppa-dialog.broker-dialog.broker-construction-dialog .broker-video-surface{height:310px;min-height:310px}
+}
+@media(prefers-reduced-motion:reduce){.ayppa-dialog.broker-construction-dialog *{transition:none!important;scroll-behavior:auto!important}}
+
+/* Existing mother gallery: no extra dialog, clock or navigation route. */
+.gbv-building .gbv-works-choice{display:grid;gap:12px;padding:8px 2px 12px;min-width:0}
+.gbv-building .gbv-works-choice h2{margin:0 0 4px;color:#dddddd;font:600 15px/1.5 Inter,Arial,sans-serif}
+.gbv-building .gbv-works-option{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:52px;padding:12px 14px;border:1px solid #f1dfa9;border-radius:8px;background:#10263f;color:#dddddd;text-align:start;cursor:pointer;box-shadow:inset 0 1px #f1dfa933;transition:transform .16s,filter .16s}
+.gbv-building .gbv-works-option strong{font:600 14px/1.4 Inter,Arial,sans-serif}
+.gbv-building .gbv-works-option small{color:#b8c3d2}
+.gbv-building .gbv-works-option:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.gbv-building .gbv-works-option:active{transform:scale(.98)}
+.gbv-building .gbv-works-option:focus-visible{outline:2px solid #f1dfa9;outline-offset:3px}
+.gbv-building .gbv-catalog-symbol{display:grid;place-items:center;font:400 34px/1 Georgia,serif;color:#c9a86a;background:#0a1931}
+.gbv-building[data-works-mode] .gbv-floating-panel{display:none!important}
+.gbv-building .gbv-works-main{position:absolute;inset:0;display:block;min-width:0;min-height:0;padding:22px 76px 28px 22px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#c9a86a #0a0c10;background-color:#0a0c10;background-image:linear-gradient(#0a0c1099,#0a0c1099),var(--ayppa-leather,url(/assets/leather-navy-fine.webp));background-size:auto,920px 920px;background-repeat:repeat;color:#dddddd}
+.gbv-building .gbv-works-main>*{max-width:1100px;margin-inline:auto;box-sizing:border-box;min-width:0}
+.gbv-building .gbv-works-main-heading{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:18px}
+.gbv-building .gbv-works-main-heading h2{margin:0;max-width:100%;font:600 24px/1.35 Cinzel,Georgia,serif;letter-spacing:.04em;overflow-wrap:anywhere;background:linear-gradient(180deg,#f1dfa9,#ead69d 34%,#d4b774 70%,#f1dfa9);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-shadow:0 1px 0 #60431f8c,0 2px 2px #0007;-webkit-text-stroke:.1px #d4b774}
+.gbv-building .gbv-works-main[lang="ar-AE"] h2{font-family:Inter,Arial,sans-serif;letter-spacing:normal}
+.gbv-building .gbv-works-main-heading button{min-height:44px;padding:10px 14px;border:1px solid #f1dfa9;border-radius:8px;background:#10263f;color:#dddddd;font:600 13px/1.4 Inter,Arial,sans-serif;cursor:pointer;white-space:normal}
+.gbv-building .gbv-works-main .gbv-catalog-reader-surface{height:calc(100dvh - 180px);min-height:380px;max-height:none;width:100%;overflow:hidden;border:1px solid #c9a86a88;border-radius:8px;background:#0a1931}
+.gbv-building .gbv-works-main .gbv-catalog-reader-frame{display:block;width:100%;height:100%;border:0}
+.gbv-building .gbv-works-main .gbv-inline-document{width:100%;margin-top:16px}
+.gbv-building .gbv-works-main .gbv-inline-document :is(iframe,.gbv-document-frame){display:block;width:100%;height:65dvh;min-height:360px;border:1px solid #c9a86a88;border-radius:8px;background:#0a1931;object-fit:contain}
+.gbv-building .gbv-works-main .gbv-information-reader__layout{min-height:0;height:auto}
+.gbv-building .gbv-works-main .gbv-information-reader__content{max-height:none;overflow:visible;background:#0a1931;border:1px solid #c9a86a88;border-radius:8px}
+@media(max-width:700px){
+ .gbv-building .gbv-works-main{padding:14px 64px 24px 12px}
+ .gbv-building .gbv-works-main-heading h2{font-size:18px}
+ .gbv-building .gbv-works-main .gbv-information-reader__layout{display:flex;flex-direction:column}
+ .gbv-building .gbv-works-main .gbv-information-reader__visual{max-width:100%;min-height:180px}
+ .gbv-building .gbv-works-main .gbv-information-reader__content{padding:16px;min-width:0}
+}
+
+/* Shared construction content in the original mother gallery. */
+.gbv-works-main .broker-construction-preview{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;min-width:0}
+.gbv-works-main .broker-construction-toolbar{
+ display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:0 0 2px;min-width:0;
+}
+.gbv-works-main :is(.broker-construction-state,.broker-construction-off){
+ display:inline-flex;align-items:center;width:fit-content;max-width:100%;min-height:28px;padding:5px 10px;
+ border:1px solid #c9a86a77;border-radius:30px;background:#10263f;color:#dddddd;font-size:12px;line-height:1.4;
+}
+.gbv-works-main .broker-construction-off{color:#b8c3d2}
+.gbv-works-main .broker-construction-state{margin-inline-end:auto}
+.gbv-works-main :is(.broker-construction-status-card,.broker-construction-media-card,.broker-construction-disclosure-card){
+ min-width:0;margin:0;border:1px solid #c9a86a88;border-radius:12px;background:#0a1931!important;
+ box-shadow:inset 0 1px #f1dfa922,0 7px 18px #020a1830;
+}
+.gbv-works-main .broker-construction-status-card{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;padding:16px 18px}
+.gbv-works-main .broker-construction-record-title{display:grid;gap:7px;overflow-wrap:anywhere}
+.gbv-works-main .broker-construction-record-title strong{color:#f1dfa9;font-size:20px;line-height:1.4}
+.gbv-works-main .broker-construction-record-title span{color:#dddddd;font-size:14px;line-height:1.5}
+.gbv-works-main .broker-construction-picker{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px;color:#dddddd;font-size:13px}
+.gbv-works-main select{width:100%;max-width:100%;min-height:44px;padding:10px;border:1px solid #c9a86a88;border-radius:6px;background:#10263f;color:#dddddd;font:inherit}
+.gbv-works-main .broker-construction-media-card{padding:10px}
+.gbv-works-main .broker-video-surface{
+ position:relative;display:grid;place-items:center;min-height:300px;height:clamp(300px,46dvh,540px);
+ overflow:hidden;border:1px solid #c9a86a99;border-radius:8px;background:#07121f!important;
+}
+.gbv-works-main .broker-video-surface img{width:100%;height:100%;max-height:100%;object-fit:contain}
+.gbv-works-main .broker-video-surface:fullscreen{height:100%;background:#07121f!important}
+.gbv-works-main .broker-construction-no-media{display:grid;place-items:center;gap:16px;color:#b8c3d2;text-align:center;padding:36px 14px}
+.gbv-works-main .broker-construction-no-media strong{font:600 clamp(20px,3vw,40px)/1.4 "Cinzel",Georgia,serif;letter-spacing:.08em}
+.gbv-works-main [lang="ar-AE"] .broker-construction-no-media strong{font-family:Inter,Arial,sans-serif;letter-spacing:normal}
+.gbv-works-main .broker-media-status{position:absolute;bottom:10px;left:10px;right:10px;width:fit-content;max-width:calc(100% - 20px);padding:7px 10px;border:1px solid #c9a86a66;border-radius:6px;background:#0a1931eb!important;color:#dddddd;font-size:12px;line-height:1.4;overflow-wrap:anywhere}
+.gbv-works-main .broker-video-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 2px 0}
+.gbv-works-main .broker-construction-real-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.gbv-works-main .broker-construction-real-metrics>div{display:grid;gap:7px;padding:14px 16px;border:1px solid #c9a86a88;border-radius:10px;background:#0a1931;box-shadow:inset 0 1px #f1dfa922}
+.gbv-works-main .broker-construction-real-metrics strong{font-size:24px;letter-spacing:.02em;color:#f1dfa9}
+.gbv-works-main .broker-construction-real-metrics span{font-size:13px;line-height:1.5;color:#dddddd}
+.gbv-works-main .broker-construction-disclosure-card{display:grid;gap:8px;padding:14px 16px;color:#dddddd;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.gbv-works-main small{color:#b8c3d2;font-size:12px;line-height:1.5;white-space:normal;overflow-wrap:anywhere}
+.gbv-works-main code{font-size:11px;overflow-wrap:anywhere}
+.gbv-works-main .broker-outline-button{
+ position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;max-width:100%;
+ padding:10px 16px;border:1px solid #f1dfa9;border-radius:7px;background:#10263f!important;color:#f1dfa9!important;
+ box-shadow:inset 0 1px 0 #f1dfa933;font:600 13px/1.4 Inter,Arial,sans-serif;white-space:normal;cursor:pointer;
+ transition:transform .16s ease,filter .16s ease,box-shadow .16s ease;
+}
+.gbv-works-main :is(button,select):focus-visible{outline:2px solid #f1dfa9;outline-offset:3px}
+.gbv-works-main button:not(:disabled):hover{transform:translateY(-2px);filter:brightness(1.08);box-shadow:0 0 8px #c9a86a33}
+.gbv-works-main button:not(:disabled):active{transform:translateY(0) scale(.98)}
+.gbv-works-main button:disabled{opacity:.55;cursor:not-allowed}
+
+@media(max-width:700px){.gbv-works-main .broker-construction-real-metrics{grid-template-columns:minmax(0,1fr)}.gbv-works-main .broker-video-surface{height:300px;min-height:300px}.gbv-works-main .gbv-plan-grid{grid-template-columns:minmax(0,1fr)}.gbv-works-main .broker-construction-toolbar>.broker-outline-button{flex:1 1 100%}}
+
+/* Keep the original table's inherited foreground exactly, even in the mother view. */
+.gbv-building .gbv-works-main .gbv-floating-table{color:#e8dcc6}
