@@ -59,19 +59,15 @@ body:has(.reference-hub, .map-reference-page, .marketplace-page, .comparison-pag
   }
 }
 
-/* ESTATE-BRILHO-E-RELEVO-v1: somente acabamento das letras.
-   Mantém fontes, tamanhos, encaixe, fundos, imagens e traduções. */
-.estate-viewport .estate-card-heading > span,
-.estate-viewport .estate-card-heading h2,
-.estate-viewport .estate-card-heading h2 :is(.estate-360-number, .estate-degree) {
-  color: #fff0c5 !important;
-  background-image: linear-gradient(180deg, #fff0c5, #f3e0ad 34%, #dfc68c 70%, #fff0c5) !important;
-  text-shadow: 0 -.4px 0 rgb(255 248 224 / 40%), 0 1px 0 rgb(96 67 31 / 45%), 0 2px 2px rgb(0 0 0 / 40%), 0 0 2px rgb(255 229 170 / 18%) !important;
-  -webkit-text-stroke: .1px #e8d29f !important;
-}
+/* ESTATE-OURO-2PCT-v1: restaura o ouro escovado anterior dos títulos.
+   Mantém Explorar intacto; brilho de 2% aplicado uma única vez às letras. */
 .estate-viewport .estate-explore {
   color: #f8f7f2 !important;
   -webkit-text-fill-color: #f8f7f2 !important;
   font-weight: 600;
   text-shadow: 0 -1px 0 rgb(255 255 255 / 40%), 0 1px 0 #6a4b2c, 0 2px 1px rgb(58 40 29 / 80%) !important;
+}
+
+.estate-viewport .estate-card-heading {
+  filter: brightness(1.02);
 }
