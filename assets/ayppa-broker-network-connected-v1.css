@@ -1,0 +1,25 @@
+/* Conexão BROKER v1: estilos somente dos elementos novos; demo preservada. */
+.broker-network-connected-directory{display:flex!important;flex-direction:column!important;min-width:0;min-height:0;gap:10px}
+.broker-network-connected-directory .broker-network-connected-search{box-sizing:border-box;width:100%;min-width:0;min-height:44px;padding:9px 12px;border:1px solid #c9a86a75;border-radius:6px;background:#0c2037;color:#dddddd;font:400 13px/1.4 Arial,sans-serif}
+.broker-network-connected-directory .broker-network-real-list{display:flex;flex-direction:column;gap:8px;min-width:0;min-height:0;overflow-x:hidden;overflow-y:auto;padding:3px 4px;scrollbar-width:thin;scrollbar-color:#c9a86a #0a1931}
+.broker-network-connected-directory .broker-network-real-list>[role=listitem]{min-width:0;flex:0 0 auto}
+.broker-network-connected-directory .broker-network-real-person{display:flex;align-items:center;gap:10px;box-sizing:border-box;width:100%;min-width:0;min-height:80px;padding:10px;border:1px solid #c9a86a60;border-radius:9px;background:#10263f;color:#dddddd;text-align:start;cursor:pointer}
+.broker-network-connected-directory .broker-network-real-person.is-selected{border-color:#f1dfa9}
+.broker-network-connected-avatar{display:grid;place-items:center;flex:0 0 46px;width:46px;height:46px;aspect-ratio:1;border:1.5px solid #f1dfa9;border-radius:50%;box-shadow:0 0 0 2px #c9a86a30;background:#10151d;color:#dddddd;overflow:hidden;font:600 20px/1 Arial,sans-serif}
+.broker-network-connected-avatar img{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.broker-network-connected-directory .broker-network-real-person-copy{display:grid;flex:1;min-width:0;gap:4px;overflow-wrap:anywhere}
+.broker-network-connected-directory .broker-network-real-person-copy strong{color:#f1dfa9;font:600 13px/1.35 Arial,sans-serif}
+.broker-network-connected-directory .broker-network-real-person-copy small{color:#dddddd;font:400 11px/1.35 Arial,sans-serif}
+.broker-network-connected-directory .broker-network-real-presence{flex:0 0 7px;width:7px;height:7px;border-radius:50%;background:#9aa8b8}
+.broker-network-connected-directory .broker-network-real-presence.is-online{background:#39d19b}
+.broker-network-consent-panel{display:flex;flex-direction:column;gap:12px;min-width:0;margin:14px 0;padding:14px;border:1px solid #c9a86a70;border-radius:9px;background:#0a1931;color:#dddddd}
+.broker-network-consent-panel h3{margin:0;font:600 16px/1.4 Arial,sans-serif;color:#dddddd;overflow-wrap:anywhere}
+.broker-network-consent-panel label{display:flex;align-items:flex-start;gap:10px;min-height:44px;font:400 13px/1.5 Arial,sans-serif;overflow-wrap:anywhere}
+.broker-network-consent-panel input[type=checkbox]{flex:0 0 20px;width:20px;height:20px;margin:2px 0;accent-color:#c9a86a}
+.broker-network-consent-panel small{color:#dddddd;line-height:1.5}
+.broker-network-consent-panel button{min-height:44px;white-space:normal}
+.broker-network-connected-directory :is(input,button):focus-visible,.broker-network-consent-panel :is(input,button):focus-visible{outline:2px solid #f1dfa9;outline-offset:2px}
+@media(min-width:901px){.broker-network-connected-avatar{flex-basis:52px;width:52px;height:52px}}
+.ayppa-dialog.broker-network-map-dialog .broker-network-connected-directory .broker-network-real-list{flex:0 0 auto;height:var(--connected-list-height,auto);min-height:0;scroll-snap-type:y mandatory;scroll-padding-block:3px}
+.broker-network-connected-directory .broker-network-real-list>[role=listitem]{height:var(--connected-row-height,auto);scroll-snap-align:start}
+.broker-network-connected-directory .broker-network-real-person{height:100%}
