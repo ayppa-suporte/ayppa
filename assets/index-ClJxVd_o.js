@@ -1,4 +1,4 @@
-import {constructionGalleryWords as __ayppaGalleryWords,useConstructionGalleryLanguage as __ayppaGalleryLanguage,createConstructionGalleryAccess as __ayppaCreateGalleryAccess,createConstructionBody as __ayppaCreateGalleryBody} from "./ayppa-broker-construction-live-v1.js?v=broker-construtora-demo-v2";
+import {constructionGalleryWords as __ayppaGalleryWords,useConstructionGalleryLanguage as __ayppaGalleryLanguage,createConstructionGalleryAccess as __ayppaCreateGalleryAccess,createConstructionBody as __ayppaCreateGalleryBody} from "./ayppa-broker-construction-live-v1.js?v=broker-cards-entrada-v1";
 import{translations as __ayppaTranslations,ui as __ayppaUi,locales as __ayppaLocales,mergeResources as __ayppaMergeResources,regionLabel as __ayppaRegion,knownError as __ayppaKnownError}from"./ayppa-functional-languages-v1.js?v=broker-videos-correcoes-v1";
 import{createClockLanguagePanel}from"./ayppa-clock-language-panel-v1.js?v=ayppa-clock-coverage-v2";
 import{curationCopy as CurationCopyV1}from"./curadoria-construtoras-v1.js?v=curadoria-construtoras-v3";
