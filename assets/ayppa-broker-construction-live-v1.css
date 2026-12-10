@@ -199,3 +199,24 @@
 
 /* Keep the original table's inherited foreground exactly, even in the mother view. */
 .gbv-building .gbv-works-main .gbv-floating-table{color:#e8dcc6}
+
+/* BROKER-CONSTRUTORA-DEMO-v2 — UI-only example, never a connected broadcast. */
+.broker-construction-connected .broker-construction-demo-live{
+ position:absolute;top:10px;inset-inline-start:10px;max-width:calc(100% - 20px);
+ display:inline-flex;padding:6px 10px;border:1px solid #f1dfa988;border-radius:6px;
+ background:#7d2134ed;color:#fff;font:600 12px/1.4 Inter,Arial,sans-serif;
+ white-space:normal;overflow-wrap:anywhere;
+}
+.broker-construction-connected [data-construction-progress]{
+ display:block;grid-column:1 / -1;width:100%;height:8px;border:0;border-radius:8px;
+ overflow:hidden;background:#07121f;color:#c9a86a;accent-color:#c9a86a;
+}
+.broker-construction-connected [data-construction-progress]::-webkit-progress-bar{background:#07121f;border-radius:8px}
+.broker-construction-connected [data-construction-progress]::-webkit-progress-value{background:linear-gradient(90deg,#b8945f,#f1dfa9);border-radius:8px}
+.broker-construction-connected [data-construction-progress]::-moz-progress-bar{background:#c9a86a;border-radius:8px}
+
+/* Preserve all original poster pixels, regardless of its small native dimensions. */
+.broker-construction-connected[data-construction-mode="DEMO"] .broker-video-surface img{
+ position:absolute;inset:0;display:block;width:100%;height:100%;min-width:0;min-height:0;
+ max-width:100%;max-height:100%;object-fit:contain;
+}
