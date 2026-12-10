@@ -33,3 +33,28 @@ body:has(.reference-hub, .map-reference-page, .marketplace-page, .comparison-pag
 body:has(.reference-hub, .map-reference-page, .marketplace-page, .comparison-page, .estate-global-page, .broker-page) .collections-dialog:has(.collections-content[lang='ar-AE']) > header h2:not(:where([data-flyp-panel-host] *)) {
   font-family: Inter, Arial, sans-serif !important;
 }
+
+/* ESTATE-TITULOS-3D-v1: somente as letras dos três títulos da entrada Estate.
+   Mesmo acabamento dos cabeçalhos aprovados, sem mudar tamanhos ou layout. */
+.estate-viewport .estate-card-heading > span,
+.estate-viewport .estate-card-heading h2,
+.estate-viewport .estate-card-heading h2 :is(.estate-360-number, .estate-degree) {
+  font-family: Cinzel, Georgia, 'Times New Roman', serif !important;
+  font-weight: 600 !important;
+  color: #f1dfa9 !important;
+  background-image: linear-gradient(180deg, #f1dfa9, #ead69d 34%, #d4b774 70%, #f1dfa9) !important;
+  background-clip: text !important;
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  text-shadow: 0 1px 0 rgb(96 67 31 / 55%), 0 2px 2px rgb(0 0 0 / 45%) !important;
+  -webkit-text-stroke: .1px #d4b774 !important;
+}
+.estate-workspace.is-desktop .estate-viewport :is(.estate-card-slot-360, .estate-card-slot-agro) .estate-card-heading {
+  min-height: 33px;
+}
+@media (min-width: 701px) and (max-width: 900px) {
+  .estate-viewport .estate-card-slot-agro .estate-card-heading > span,
+  .estate-viewport .estate-card-slot-agro .estate-card-heading h2 {
+    font-size: clamp(18px, 2.5vw, 22px) !important;
+  }
+}
