@@ -15,7 +15,14 @@
 /* GANDIN-TIPOGRAFIA-MOBILE-v2: existing brand component, scoped to the mobile list. */
 @media(max-width:700px){
  .csp-page[data-gandin-mobile-language] .cv-gandin-heading-standard{display:flex;align-items:baseline;flex-wrap:wrap;row-gap:4px;column-gap:0;max-width:100%}
- .csp-page[data-gandin-mobile-language] .cv-gandin-heading-name{font-size:clamp(16px,4.4vw,20px);letter-spacing:.035em;line-height:1.12;flex:0 0 auto}
+ .csp-page[data-gandin-mobile-language] .cv-gandin-heading-name{font-size:clamp(22px,6vw,24px);letter-spacing:.035em;line-height:1.12;flex:0 0 auto}
  .csp-page[data-gandin-mobile-language] .cv-gandin-heading-divider{white-space:pre;font-size:16px;flex:0 0 auto}
- .csp-page[data-gandin-mobile-language] .cv-gandin-heading-label{min-width:0;max-width:100%;font-size:inherit;letter-spacing:.035em;line-height:1.12;flex:0 1 auto}
+ .csp-page[data-gandin-mobile-language] .cv-gandin-heading-label{min-width:0;max-width:100%;font-size:clamp(17px,4.6vw,18px);letter-spacing:.035em;line-height:1.12;flex:0 1 auto}
+}
+
+/* Portfolio entry mobile-only text wrapping; shared clock panel opt-in already published. */
+@media(max-width:700px){
+ .crm-page[data-gandin-portfolio-mobile-language] .crm-public-directory__heading>div{min-width:0;max-width:100%}
+ .crm-page[data-gandin-portfolio-mobile-language] .crm-public-directory__heading h1,.crm-page[data-gandin-portfolio-mobile-language] .crm-public-directory__intro,.crm-page[data-gandin-portfolio-mobile-language] .crm-selected-story{overflow-wrap:anywhere}
+ .crm-page[data-gandin-portfolio-mobile-language] .crm-selected-change,.crm-page[data-gandin-portfolio-mobile-language] .crm-selected-explore,.crm-page[data-gandin-portfolio-mobile-language] .crm-public-directory__link{max-width:100%;white-space:normal;text-align:center}
 }
