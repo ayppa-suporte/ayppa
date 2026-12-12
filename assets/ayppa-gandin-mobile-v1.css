@@ -1,0 +1,13 @@
+/* GANDIN-CABECALHO-IDIOMAS-MOBILE-v1 — only the opted-in development list. */
+@media(max-width:700px){
+ .crm-curation-page .cv-site-header[data-curation-mobile="gandin"] .cv-site-brand--curation{min-width:0;max-width:calc(100% - 74px);flex:0 1 auto}
+ .crm-curation-page .cv-site-header[data-curation-mobile="gandin"] .cv-site-brand-copy--mobile{display:flex;flex-direction:column;justify-content:center;gap:4px;min-width:0;overflow:visible!important}
+ .crm-curation-page .cv-site-header[data-curation-mobile="gandin"] .cv-site-brand-copy--mobile strong{display:block!important;max-width:100%;overflow:visible!important;text-overflow:clip!important;white-space:normal!important;line-height:1.12!important;color:#c9a86a!important}
+ .crm-curation-page .cv-site-header[data-curation-mobile="gandin"] .cv-gandin-brand-primary{font-size:clamp(16px,4.4vw,20px)!important;letter-spacing:.035em!important}
+ .crm-curation-page .cv-site-header[data-curation-mobile="gandin"] .cv-gandin-brand-secondary{font-size:clamp(12px,3.2vw,14px)!important;letter-spacing:.035em!important}
+ .crm-curation-page .cv-site-header[data-curation-mobile="gandin"] .cv-gandin-brand-primary>span{direction:ltr;unicode-bidi:isolate}
+ .csp-page[data-gandin-mobile-language] .csp-actions{display:flex;flex-wrap:wrap;gap:8px}
+ .csp-page[data-gandin-mobile-language] .csp-actions .premium-gold-action{min-width:0;max-width:100%;white-space:normal;line-height:1.25;text-align:center}
+ .csp-page[data-gandin-mobile-language] .csp-project-cta{max-width:calc(100% - 24px);white-space:normal;text-align:center}
+ .csp-page[data-gandin-mobile-language] .csp-breadcrumb,.csp-page[data-gandin-mobile-language] .csp-heading-copy{overflow-wrap:anywhere}
+}

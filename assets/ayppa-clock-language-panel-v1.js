@@ -18,7 +18,7 @@ export function createClockLanguagePanel({ React, jsx, createPortal, languages, 
     supportedLocales, timeZone, timeZoneLabel, menuId, scope,
   }) {
     const ownId = useId();
-    const mobileGallery = scope === "gallery-mobile";
+    const mobileGallery = scope === "gallery-mobile" || scope === "curation-mobile";
     const panelRef = useRef(null);
     const optionRefs = useRef([]);
     const [time, setTime] = useState(() => new Date());
@@ -139,7 +139,7 @@ export function createClockLanguagePanel({ React, jsx, createPortal, languages, 
       ref: panelRef, id, popover: 'manual',
       className: 'language-panel ayppa-clock-menu ayppa-clock-standard-v1',
       'data-ayppa-clock-standard': 'v1', 'data-supported-languages': [...supported].join(','),
-      'data-clock-scope': mobileGallery ? 'gallery-mobile' : undefined,
+      'data-clock-scope': mobileGallery ? scope : undefined,
       dir: selectedLanguage === 'ar-AE' ? 'rtl' : 'ltr', lang: selectedLanguage,
       style: { position: 'fixed', left: position.left, top: position.top, right: 'auto', maxHeight: position.maxHeight },
       children: [
