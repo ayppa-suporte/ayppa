@@ -15,9 +15,10 @@ export function createClockLanguagePanel({ React, jsx, createPortal, languages, 
 
   return function ClockLanguagePanel({
     open, language, triggerRef, onClose, onSelect,
-    supportedLocales, timeZone, timeZoneLabel, menuId,
+    supportedLocales, timeZone, timeZoneLabel, menuId, scope,
   }) {
     const ownId = useId();
+    const mobileGallery = scope === "gallery-mobile";
     const panelRef = useRef(null);
     const optionRefs = useRef([]);
     const [time, setTime] = useState(() => new Date());
@@ -65,7 +66,8 @@ export function createClockLanguagePanel({ React, jsx, createPortal, languages, 
         const maxHeight = height - 24;
         const panelHeight = Math.min(panel.scrollHeight, maxHeight);
         setPosition({
-          left: Math.max(leftLimit + 12, Math.min(anchor.right - panelWidth, leftLimit + width - panelWidth - 12)),
+          left: mobileGallery ? leftLimit + (width - panelWidth) / 2
+            : Math.max(leftLimit + 12, Math.min(anchor.right - panelWidth, leftLimit + width - panelWidth - 12)),
           top: Math.max(topLimit + 12, Math.min(anchor.bottom + 10, topLimit + height - panelHeight - 12)),
           maxHeight,
         });
@@ -85,7 +87,7 @@ export function createClockLanguagePanel({ React, jsx, createPortal, languages, 
         window.visualViewport?.removeEventListener('resize', positionPanel);
         window.visualViewport?.removeEventListener('scroll', positionPanel);
       };
-    }, [open, selectedLanguage, triggerRef]);
+    }, [open, selectedLanguage, triggerRef, mobileGallery]);
 
     useEffect(() => {
       if (!open) return;
@@ -137,6 +139,7 @@ export function createClockLanguagePanel({ React, jsx, createPortal, languages, 
       ref: panelRef, id, popover: 'manual',
       className: 'language-panel ayppa-clock-menu ayppa-clock-standard-v1',
       'data-ayppa-clock-standard': 'v1', 'data-supported-languages': [...supported].join(','),
+      'data-clock-scope': mobileGallery ? 'gallery-mobile' : undefined,
       dir: selectedLanguage === 'ar-AE' ? 'rtl' : 'ltr', lang: selectedLanguage,
       style: { position: 'fixed', left: position.left, top: position.top, right: 'auto', maxHeight: position.maxHeight },
       children: [
@@ -173,6 +176,6 @@ export function createClockLanguagePanel({ React, jsx, createPortal, languages, 
           jsx.jsx('time', { dateTime: time.toISOString(), children: formattedTime }),
         ] }),
       ],
-    }), document.body);
+    }), mobileGallery ? triggerRef.current?.closest("dialog, [data-embedded-dialog=\"true\"]") || document.body : document.body);
   };
 }
