@@ -11,3 +11,11 @@
  .csp-page[data-gandin-mobile-language] .csp-project-cta{max-width:calc(100% - 24px);white-space:normal;text-align:center}
  .csp-page[data-gandin-mobile-language] .csp-breadcrumb,.csp-page[data-gandin-mobile-language] .csp-heading-copy{overflow-wrap:anywhere}
 }
+
+/* GANDIN-TIPOGRAFIA-MOBILE-v2: existing brand component, scoped to the mobile list. */
+@media(max-width:700px){
+ .csp-page[data-gandin-mobile-language] .cv-gandin-heading-standard{display:flex;align-items:baseline;flex-wrap:wrap;row-gap:4px;column-gap:0;max-width:100%}
+ .csp-page[data-gandin-mobile-language] .cv-gandin-heading-name{font-size:clamp(16px,4.4vw,20px);letter-spacing:.035em;line-height:1.12;flex:0 0 auto}
+ .csp-page[data-gandin-mobile-language] .cv-gandin-heading-divider{white-space:pre;font-size:16px;flex:0 0 auto}
+ .csp-page[data-gandin-mobile-language] .cv-gandin-heading-label{min-width:0;max-width:100%;font-size:inherit;letter-spacing:.035em;line-height:1.12;flex:0 1 auto}
+}
