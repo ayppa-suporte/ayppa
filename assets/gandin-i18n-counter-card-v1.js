@@ -12,7 +12,7 @@
   const KEYS = [...DICT.keys()].sort((a,b) => b.length - a.length);
   const STORE_KEY = "ayppa-gandin-locale";
   let locale = "pt-BR";
-  try { const saved = localStorage.getItem(STORE_KEY); if (LOCALES.includes(saved)) locale = saved; } catch (e) {}
+  try { const saved = localStorage.getItem("ayppa-portal-locale") || localStorage.getItem(STORE_KEY); if (LOCALES.includes(saved)) locale = saved; } catch (e) {}
   const originals = new WeakMap();
   let applying = false;
 
@@ -153,7 +153,7 @@
     event.preventDefault();
     event.stopPropagation();
     locale = code;
-    try { localStorage.setItem(STORE_KEY, code); } catch (e) {}
+    try { localStorage.setItem(STORE_KEY, code); localStorage.setItem("ayppa-portal-locale", code); } catch (e) {}
     const panel = option.closest(".language-panel");
     const close = panel?.querySelector(".language-heading > button");
     sync();
