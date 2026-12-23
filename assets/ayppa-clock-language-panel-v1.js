@@ -25,7 +25,10 @@ export function createClockLanguagePanel({ React, jsx, createPortal, languages, 
     const [position, setPosition] = useState({ left: 12, top: 12, maxHeight: 560 });
     const selectedLanguage = languages.some(item => item.code === language) ? language : 'pt-BR';
     const text = copy[selectedLanguage] || copy['pt-BR'];
-    const supported = supportedLocales ? new Set(supportedLocales) : new Set(languages.map(item => item.code));
+    // AYPPA (23/12/2026, decisao do dono): as 8 linguas ficam habilitadas
+    // em TODAS as telas. supportedLocales nao desabilita mais nenhuma:
+    // texto sem traducao cai no dicionario/camada i18n, nunca em botao morto.
+    const supported = new Set(languages.map(item => item.code));
     const id = menuId || `ayppa-clock-panel-${ownId}`;
     const hasUnavailable = languages.some(item => !supported.has(item.code));
     const localLabel = timeZoneLabel || text.local;

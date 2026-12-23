@@ -12,7 +12,7 @@
     />
     <link rel="icon" type="image/webp" href="/assets/ayppa-logo.webp" />
     <title>AYPPA° — Portal Global</title>
-    <style id="ayppa-portal-i18n-todas-rotas-v4">.language-panel .language-option,.ayppa-clock-menu .language-option{opacity:1!important;pointer-events:auto!important;cursor:pointer!important;filter:none!important}.ayppa-clock-standard-unavailable{display:none!important}</style>
+    <style id="ayppa-vitrine-i18n-origem-v5">.language-panel .language-option,.ayppa-clock-menu .language-option{opacity:1!important;pointer-events:auto!important;cursor:pointer!important;filter:none!important}.ayppa-clock-standard-unavailable{display:none!important}</style>
     <script defer src="/assets/hive-curadoria-runtime-v24.js?v=restore-floating-v2"></script>
     <script defer src="/assets/mago-access-client-v49.js?v=restore-floating-v2"></script>
     <script defer src="/assets/mago-leve-loader-v49.js?v=restore-floating-v2"></script>
@@ -29,7 +29,7 @@
   "use strict";
   const LOCALES = ["pt-BR","en-US","es-ES","fr-FR","de-DE","it-IT","ar-AE","ru-RU"];
   const TOTAL = 6;
-  window.__ayppaGandinRotaLojaFix = "v4-inline-todas-rotas"; window.__ayppaPortalI18nTodasRotas="v4";
+  window.__ayppaGandinRotaLojaFix = "v4-inline-todas-rotas"; window.__ayppaPortalI18nTodasRotas="v5";
   const path = () => (location.pathname || "/").replace(/\/+$/, "") || "/";
   const inCrm = () => { const p = path(); return p === "/crm" || p.startsWith("/crm/") || p.startsWith("/construtoras") || /^\/r\/gandi[mn](\/|$)/.test(p) || p.startsWith("/estate"); };
   const inGandin = () => { const p = path(), q = location.search || "";
@@ -66,10 +66,11 @@
         let near = false, other = false, el = node.parentElement;
         for (let i = 0; i < 6 && el; i++, el = el.parentElement) {
           const t = el.textContent || "";
-          if (t.length < 400 && /(CNA|GESSELE|ROSECON|MAYBELLY|KADA|DALLO|SANTANA)/.test(t) && !/GANDIN/i.test(t)) other = true;
-          if (/GANDIN/i.test(t) && t.length < 400 && !/(CNA|GESSELE|ROSECON|MAYBELLY|KADA|DALLO|SANTANA)/.test(t)) near = true;
+          const hasG = /GANDIN/i.test(t), hasO = /(CNA|GESSELE|ROSECON|MAYBELLY|KADA|DALLO|SANTANA)/.test(t);
+          if (t.length < 400 && hasG && !hasO) { near = true; break; }
+          if (t.length < 400 && hasO && !hasG) { other = true; break; }
         }
-        if (inGandin() && !other) near = true;
+        if (inGandin() && (near || !other)) near = true;
         if (near) { const n = v.replace(/\d+(\s+empreendimentos?\b)/i, TOTAL + "$1"); if (n !== v) node.nodeValue = n; }
       } else if (/^\s*\d+\s*$/.test(v) && inGandin()) {
         let el = node.parentElement, ctx = "";
@@ -94,7 +95,7 @@
   }
   let busy = false;
   function sync() { if (busy || !document.body) return; busy = true;
-    try { languages(); for (const n of document.querySelectorAll(".ayppa-clock-standard-unavailable")) if (/tradu/i.test(n.textContent||"")) n.remove(); counter(); card(); document.documentElement.dataset.gandinRotaLoja = "v4"; document.documentElement.dataset.portalI18n = "v4-todas-rotas"; }
+    try { languages(); for (const n of document.querySelectorAll(".ayppa-clock-standard-unavailable")) if (/tradu/i.test(n.textContent||"")) n.remove(); counter(); card(); document.documentElement.dataset.gandinRotaLoja = "v4"; document.documentElement.dataset.portalI18n = "v5-origem"; }
     catch (e) {} finally { busy = false; } }
   function start() { sync();
     new MutationObserver(() => requestAnimationFrame(sync))
@@ -104,9 +105,9 @@
   if (document.body) start(); else addEventListener("DOMContentLoaded", start);
 })();
 </script>
-<script defer src="/assets/gandin-cache-fix-v2.js?v=portal-i18n-todas-rotas-v4"></script>
-    <script defer src="/assets/gandin-six-v1.js?v=portal-i18n-todas-rotas-v4"></script>
-    <script defer src="/assets/gandin-i18n-counter-card-v1.js?v=portal-i18n-todas-rotas-v4"></script>
+<script defer src="/assets/gandin-cache-fix-v2.js?v=vitrine-i18n-origem-v5"></script>
+    <script defer src="/assets/gandin-six-v1.js?v=vitrine-i18n-origem-v5"></script>
+    <script defer src="/assets/gandin-i18n-counter-card-v1.js?v=vitrine-i18n-origem-v5"></script>
     <script defer src="/assets/villa-maiorca-correcao-v1.js?v=villa-maiorca-correcao-v2"></script>
     <link rel="stylesheet" crossorigin href="/assets/index-DV3TIO65.css?v=portal-catalog-reader-v23">
     <script defer src="/assets/hive-consumer-loader-v24.js?v=hive-consumer-loader-v24"></script>
