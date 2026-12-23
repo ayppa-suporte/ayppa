@@ -35,6 +35,7 @@
       panel.dataset.supportedLanguages = LOCALES.join(",");
       panel.setAttribute("data-supported-languages", LOCALES.join(","));
       for (const option of panel.querySelectorAll(".language-option, button[lang]")) {
+        if (!LOCALES.includes(option.getAttribute("lang"))) { option.remove(); continue; }
         option.disabled = false;
         option.removeAttribute("disabled");
         option.removeAttribute("aria-describedby");
