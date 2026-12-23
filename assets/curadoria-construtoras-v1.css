@@ -118,3 +118,11 @@
     transform: none;
   }
 }
+
+/* Gandin contador/card final (23/12/2026): card "SUA PRÓXIMA DESCOBERTA"
+   arredondado com fio dourado na origem (CSS), sem depender de overlay JS. */
+.crm-selected-story {
+  border-radius: 18px !important;
+  border: 1px solid #c9a86a !important;
+  overflow: hidden !important;
+}
