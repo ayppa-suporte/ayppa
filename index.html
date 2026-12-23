@@ -12,6 +12,7 @@
     />
     <link rel="icon" type="image/webp" href="/assets/ayppa-logo.webp" />
     <title>AYPPA° — Portal Global</title>
+    <style id="ayppa-portal-i18n-todas-rotas-v4">.language-panel .language-option,.ayppa-clock-menu .language-option{opacity:1!important;pointer-events:auto!important;cursor:pointer!important;filter:none!important}.ayppa-clock-standard-unavailable{display:none!important}</style>
     <script defer src="/assets/hive-curadoria-runtime-v24.js?v=restore-floating-v2"></script>
     <script defer src="/assets/mago-access-client-v49.js?v=restore-floating-v2"></script>
     <script defer src="/assets/mago-leve-loader-v49.js?v=restore-floating-v2"></script>
@@ -19,7 +20,7 @@
     <script type="module" crossorigin src="/assets/index-rPZ7sbNX.js?v=gandin-mobile-correcoes-v3"></script>
     <script type="module" src="/assets/p2-canonical-gandim.js?v=portal-feed-projection-v12"></script>
     <script>
-// GANDIN-ROTA-LOJA-FIX v3 inline (23/12/2026): foto do dono em
+// PORTAL-I18N-TODAS-ROTAS v4 inline (23/12/2026): foto do dono em
 // /crm/construtoras?loja=gandim ainda mostrava 5 e linguas desabilitadas,
 // mesmo com scripts externos publicados. Correcao embutida no index.html
 // (nao depende de asset externo nem de cache): contador 6 e 8 linguas
@@ -28,7 +29,7 @@
   "use strict";
   const LOCALES = ["pt-BR","en-US","es-ES","fr-FR","de-DE","it-IT","ar-AE","ru-RU"];
   const TOTAL = 6;
-  window.__ayppaGandinRotaLojaFix = "v3-inline";
+  window.__ayppaGandinRotaLojaFix = "v4-inline-todas-rotas"; window.__ayppaPortalI18nTodasRotas="v4";
   const path = () => (location.pathname || "/").replace(/\/+$/, "") || "/";
   const inCrm = () => { const p = path(); return p === "/crm" || p.startsWith("/crm/") || p.startsWith("/construtoras") || /^\/r\/gandi[mn](\/|$)/.test(p) || p.startsWith("/estate"); };
   const inGandin = () => { const p = path(), q = location.search || "";
@@ -36,10 +37,11 @@
       (p === "/crm/construtoras" && /loja=gandi[mn]/.test(q)) ||
       /^\/r\/gandi[mn](\/|$)/.test(p); };
   function languages() {
-    if (!inCrm()) return;
-    for (const panel of document.querySelectorAll(".language-panel")) {
+    // v4: TODAS as rotas do portal (vitrine /crm, portal, estate, 360...),
+    // sem trava de rota: foto 16:19 na vitrine ainda mostrava desabilitadas.
+    for (const panel of document.querySelectorAll(".language-panel, .ayppa-clock-menu, [data-supported-languages], [class*=language]")) {
       panel.setAttribute("data-supported-languages", LOCALES.join(","));
-      for (const o of panel.querySelectorAll(".language-option, button[lang]")) {
+      for (const o of panel.querySelectorAll(".language-option, button[lang], [role=option][lang], [role=menuitemradio][lang]")) {
         if (!LOCALES.includes(o.getAttribute("lang"))) { o.remove(); continue; }
         o.disabled = false; o.removeAttribute("disabled");
         o.removeAttribute("aria-disabled"); o.removeAttribute("title");
@@ -49,7 +51,7 @@
         o.style.setProperty("cursor","pointer","important");
         o.style.setProperty("filter","none","important");
       }
-      for (const n of panel.querySelectorAll(".ayppa-clock-standard-unavailable")) {
+      for (const n of panel.querySelectorAll(".ayppa-clock-standard-unavailable, [class*=unavailable]")) {
         if (/tradu/i.test(n.textContent || "")) n.remove();
       }
     }
@@ -92,19 +94,19 @@
   }
   let busy = false;
   function sync() { if (busy || !document.body) return; busy = true;
-    try { languages(); counter(); card(); document.documentElement.dataset.gandinRotaLoja = "v3"; }
+    try { languages(); for (const n of document.querySelectorAll(".ayppa-clock-standard-unavailable")) if (/tradu/i.test(n.textContent||"")) n.remove(); counter(); card(); document.documentElement.dataset.gandinRotaLoja = "v4"; document.documentElement.dataset.portalI18n = "v4-todas-rotas"; }
     catch (e) {} finally { busy = false; } }
   function start() { sync();
     new MutationObserver(() => requestAnimationFrame(sync))
       .observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["disabled","class"] });
-    addEventListener("popstate", () => setTimeout(sync, 50));
-    setInterval(sync, 500); }
+    addEventListener("popstate", () => setTimeout(sync, 50)); document.addEventListener("click", (e) => { const o = e.target.closest && e.target.closest(".language-option, button[lang]"); if (o && LOCALES.includes(o.getAttribute("lang"))) { try{localStorage.setItem("ayppa-gandin-locale", o.getAttribute("lang"));}catch(_){} setTimeout(sync,50); setTimeout(sync,350);} }, true);
+    setInterval(sync, 400); }
   if (document.body) start(); else addEventListener("DOMContentLoaded", start);
 })();
 </script>
-<script defer src="/assets/gandin-cache-fix-v2.js?v=gandin-rota-loja-v3"></script>
-    <script defer src="/assets/gandin-six-v1.js?v=gandin-rota-loja-v3"></script>
-    <script defer src="/assets/gandin-i18n-counter-card-v1.js?v=gandin-rota-loja-v3"></script>
+<script defer src="/assets/gandin-cache-fix-v2.js?v=portal-i18n-todas-rotas-v4"></script>
+    <script defer src="/assets/gandin-six-v1.js?v=portal-i18n-todas-rotas-v4"></script>
+    <script defer src="/assets/gandin-i18n-counter-card-v1.js?v=portal-i18n-todas-rotas-v4"></script>
     <script defer src="/assets/villa-maiorca-correcao-v1.js?v=villa-maiorca-correcao-v2"></script>
     <link rel="stylesheet" crossorigin href="/assets/index-DV3TIO65.css?v=portal-catalog-reader-v23">
     <script defer src="/assets/hive-consumer-loader-v24.js?v=hive-consumer-loader-v24"></script>
