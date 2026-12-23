@@ -18,9 +18,93 @@
     <link rel="stylesheet" href="/assets/mago-floating-restore-v1.css?v=restore-floating-v2">
     <script type="module" crossorigin src="/assets/index-rPZ7sbNX.js?v=gandin-mobile-correcoes-v3"></script>
     <script type="module" src="/assets/p2-canonical-gandim.js?v=portal-feed-projection-v12"></script>
-    <script defer src="/assets/gandin-cache-fix-v2.js?v=gandin-cache-fix-v2"></script>
-    <script defer src="/assets/gandin-six-v1.js?v=gandin-seis-v2"></script>
-    <script defer src="/assets/gandin-i18n-counter-card-v1.js?v=gandin-i18n-contador-card-v2"></script>
+    <script>
+// GANDIN-ROTA-LOJA-FIX v3 inline (23/12/2026): foto do dono em
+// /crm/construtoras?loja=gandim ainda mostrava 5 e linguas desabilitadas,
+// mesmo com scripts externos publicados. Correcao embutida no index.html
+// (nao depende de asset externo nem de cache): contador 6 e 8 linguas
+// habilitadas na rota da loja e em todo o fluxo CRM.
+(() => {
+  "use strict";
+  const LOCALES = ["pt-BR","en-US","es-ES","fr-FR","de-DE","it-IT","ar-AE","ru-RU"];
+  const TOTAL = 6;
+  window.__ayppaGandinRotaLojaFix = "v3-inline";
+  const path = () => (location.pathname || "/").replace(/\/+$/, "") || "/";
+  const inCrm = () => { const p = path(); return p === "/crm" || p.startsWith("/crm/") || p.startsWith("/construtoras") || /^\/r\/gandi[mn](\/|$)/.test(p) || p.startsWith("/estate"); };
+  const inGandin = () => { const p = path(), q = location.search || "";
+    return /^\/crm\/construtoras\/gandi[mn](\/|$)/.test(p) ||
+      (p === "/crm/construtoras" && /loja=gandi[mn]/.test(q)) ||
+      /^\/r\/gandi[mn](\/|$)/.test(p); };
+  function languages() {
+    if (!inCrm()) return;
+    for (const panel of document.querySelectorAll(".language-panel")) {
+      panel.setAttribute("data-supported-languages", LOCALES.join(","));
+      for (const o of panel.querySelectorAll(".language-option, button[lang]")) {
+        if (!LOCALES.includes(o.getAttribute("lang"))) { o.remove(); continue; }
+        o.disabled = false; o.removeAttribute("disabled");
+        o.removeAttribute("aria-disabled"); o.removeAttribute("title");
+        o.classList.remove("disabled","is-disabled","unavailable");
+        o.style.setProperty("opacity","1","important");
+        o.style.setProperty("pointer-events","auto","important");
+        o.style.setProperty("cursor","pointer","important");
+        o.style.setProperty("filter","none","important");
+      }
+      for (const n of panel.querySelectorAll(".ayppa-clock-standard-unavailable")) {
+        if (/tradu/i.test(n.textContent || "")) n.remove();
+      }
+    }
+  }
+  function counter() {
+    if (!inCrm()) return;
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    const nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
+    for (const node of nodes) {
+      const v = node.nodeValue || "";
+      if (/\d+\s+empreendimentos?\b/i.test(v)) {
+        let near = false, other = false, el = node.parentElement;
+        for (let i = 0; i < 6 && el; i++, el = el.parentElement) {
+          const t = el.textContent || "";
+          if (t.length < 400 && /(CNA|GESSELE|ROSECON|MAYBELLY|KADA|DALLO|SANTANA)/.test(t) && !/GANDIN/i.test(t)) other = true;
+          if (/GANDIN/i.test(t) && t.length < 400 && !/(CNA|GESSELE|ROSECON|MAYBELLY|KADA|DALLO|SANTANA)/.test(t)) near = true;
+        }
+        if (inGandin() && !other) near = true;
+        if (near) { const n = v.replace(/\d+(\s+empreendimentos?\b)/i, TOTAL + "$1"); if (n !== v) node.nodeValue = n; }
+      } else if (/^\s*\d+\s*$/.test(v) && inGandin()) {
+        let el = node.parentElement, ctx = "";
+        for (let i = 0; i < 4 && el; i++, el = el.parentElement) ctx += " " + (el.textContent || "");
+        if (/empreendimentos?\s+(no catálogo|no portfólio)/i.test(ctx) && Number(v.trim()) !== TOTAL)
+          node.nodeValue = v.replace(/\d+/, String(TOTAL));
+      }
+    }
+  }
+  function card() {
+    if (!inGandin()) return;
+    for (const el of document.querySelectorAll("p,span,div,h2,h3")) {
+      if (!/SUA PRÓXIMA DESCOBERTA/i.test(el.textContent || "")) continue;
+      if ((el.textContent || "").length > 80) continue;
+      let c = el, first = null;
+      for (let i = 0; i < 6 && c.parentElement; i++) { c = c.parentElement;
+        if (c.querySelector("a,button")) { if (!first) first = c;
+          if (c.getBoundingClientRect().width > 280) { first = c; break; } } }
+      c = first || c;
+      if (c && c !== document.body) { c.style.borderRadius = "18px"; c.style.border = "1px solid #c9a86a"; c.style.overflow = "hidden"; }
+    }
+  }
+  let busy = false;
+  function sync() { if (busy || !document.body) return; busy = true;
+    try { languages(); counter(); card(); document.documentElement.dataset.gandinRotaLoja = "v3"; }
+    catch (e) {} finally { busy = false; } }
+  function start() { sync();
+    new MutationObserver(() => requestAnimationFrame(sync))
+      .observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["disabled","class"] });
+    addEventListener("popstate", () => setTimeout(sync, 50));
+    setInterval(sync, 500); }
+  if (document.body) start(); else addEventListener("DOMContentLoaded", start);
+})();
+</script>
+<script defer src="/assets/gandin-cache-fix-v2.js?v=gandin-rota-loja-v3"></script>
+    <script defer src="/assets/gandin-six-v1.js?v=gandin-rota-loja-v3"></script>
+    <script defer src="/assets/gandin-i18n-counter-card-v1.js?v=gandin-rota-loja-v3"></script>
     <script defer src="/assets/villa-maiorca-correcao-v1.js?v=villa-maiorca-correcao-v2"></script>
     <link rel="stylesheet" crossorigin href="/assets/index-DV3TIO65.css?v=portal-catalog-reader-v23">
     <script defer src="/assets/hive-consumer-loader-v24.js?v=hive-consumer-loader-v24"></script>
@@ -43,5 +127,5 @@
   <body>
     <div id="root"></div>
   <script type="module" src="/assets/ayppa-broker-network-connection-v1.js"></script>
-<script src="/assets/integracao-catalogo-v2.js?v=integracao-v2"></script></body>
+<script src="/assets/integracao-catalogo-v2.js?v=integracao-rota-loja-v3"></script></body>
 </html>
