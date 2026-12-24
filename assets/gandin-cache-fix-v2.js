@@ -124,7 +124,7 @@
   // escolha e a camada i18n aplica a traducao da sequencia Gandin.
   document.addEventListener("click", (event) => {
     const option = event.target.closest?.(".language-panel .language-option");
-    if (!option || !inCrmFlow()) return;
+    if (!option || window.__AYPPA_PORTAL_I18N_V3__?.isClientLanguageControl(option) || !inCrmFlow()) return;
     const code = option.getAttribute("lang");
     if (!LOCALES.includes(code)) return;
     try { localStorage.setItem(STORE_KEY, code); } catch (e) {}

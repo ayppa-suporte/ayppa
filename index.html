@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="pt-BR">
-  <head>
+  <head><script defer src="/assets/maiorca-plantas-apenas-v1.js?v=maiorca-plantas-apenas-v1"></script><script defer src="/assets/portal-i18n-pagina-pagina-v1.js?v=traducao-consolidada-v5"></script><script defer src="/assets/gandin-i18n-counter-card-v1.js?v=traducao-consolidada-v5"></script><script defer src="/assets/gandin-galeria-fontes-publico-v4.js?v=traducao-consolidada-v5"></script>
     <script type="importmap">{"imports":{"/assets/index-rPZ7sbNX.js?v=gandin-seis-origem-v1":"/assets/index-rPZ7sbNX.js?v=gandin-seis-origem-v1","/assets/index-ClJxVd_o.js?v=gandin-mobile-correcoes-v3":"/assets/index-ClJxVd_o.js?v=gandin-mobile-correcoes-v3","/assets/index-DsA9xS6x.js?v=gandin-mobile-correcoes-v3":"/assets/index-DsA9xS6x.js?v=gandin-mobile-correcoes-v3","/assets/index-C5MzU1tY.js?v=gandin-mobile-correcoes-v3":"/assets/index-C5MzU1tY.js?v=gandin-mobile-correcoes-v3","/assets/PublicBrokerDemoRoutes-BXnG0qkr.js":"/assets/PublicBrokerDemoRoutes-BXnG0qkr.js?v=broker-videos-correcoes-v1","/assets/PublicBrokerDemoRoutes-CNnbCoHX.js":"/assets/PublicBrokerDemoRoutes-CNnbCoHX.js?v=broker-videos-correcoes-v1","/assets/PublicBrokerDemoRoutes-COQ-4Z9K.js":"/assets/PublicBrokerDemoRoutes-COQ-4Z9K.js?v=broker-videos-correcoes-v1"}}</script>
     <meta charset="UTF-8" />
     <meta http-equiv="Cache-Control" content="no-store, must-revalidate" />
@@ -100,14 +100,14 @@
   function start() { sync();
     new MutationObserver(() => requestAnimationFrame(sync))
       .observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["disabled","class"] });
-    addEventListener("popstate", () => setTimeout(sync, 50)); document.addEventListener("click", (e) => { const o = e.target.closest && e.target.closest(".language-option, button[lang]"); if (o && LOCALES.includes(o.getAttribute("lang"))) { try{localStorage.setItem("ayppa-gandin-locale", o.getAttribute("lang"));}catch(_){} setTimeout(sync,50); setTimeout(sync,350);} }, true);
+    addEventListener("popstate", () => setTimeout(sync, 50)); document.addEventListener("click", (e) => { const o = e.target.closest && e.target.closest(".language-option, button[lang]"); if (o && !window.__AYPPA_PORTAL_I18N_V3__?.isClientLanguageControl(o) && LOCALES.includes(o.getAttribute("lang"))) { try{localStorage.setItem("ayppa-gandin-locale", o.getAttribute("lang"));}catch(_){} setTimeout(sync,50); setTimeout(sync,350);} }, true);
     setInterval(sync, 400); }
   if (document.body) start(); else addEventListener("DOMContentLoaded", start);
 })();
 </script>
-<script defer src="/assets/gandin-cache-fix-v2.js?v=vitrine-i18n-origem-v5"></script>
+<script defer src="/assets/gandin-cache-fix-v2.js?v=traducao-consolidada-v5"></script>
     <script defer src="/assets/gandin-six-v1.js?v=vitrine-i18n-origem-v5"></script>
-    <script defer src="/assets/gandin-i18n-counter-card-v1.js?v=traducao-plataforma-v2"></script>
+    
     <script defer src="/assets/villa-maiorca-correcao-v1.js?v=villa-maiorca-correcao-v2"></script>
     <link rel="stylesheet" crossorigin href="/assets/index-DV3TIO65.css?v=portal-catalog-reader-v23">
     <script defer src="/assets/hive-consumer-loader-v24.js?v=hive-consumer-loader-v24"></script>
@@ -131,5 +131,5 @@
     <div id="root"></div>
   <script type="module" src="/assets/ayppa-broker-network-connection-v1.js"></script>
 <script src="/assets/integracao-catalogo-v3.js?v=integracao-analise-v3"></script>
-<script defer src="/assets/portal-i18n-pagina-pagina-v1.js?v=traducao-plataforma-v2"></script></body>
+</body>
 </html>
