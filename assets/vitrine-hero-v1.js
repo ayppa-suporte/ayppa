@@ -22,7 +22,8 @@
     '.crm-vitrine-page .cv-home.ayppa-hero-home{grid-template-rows:400px 36px 26px minmax(120px,1fr)!important}',
     '.crm-vitrine-page .cv-hero.ayppa-hero-new{grid-row:1!important;width:min(1334px,calc(100vw - 32px))!important;height:400px!important;min-height:400px!important;margin:10px 0 0 calc((100% - min(1334px,calc(100vw - 32px))) / 2)!important;transform:none!important;border:1px solid #d4af37!important;border-radius:12px!important;overflow:hidden!important;z-index:2;background:#051120}',
     '.ayppa-hero-new .cv-eyebrow{display:none!important}',
-    '.ayppa-hero-new .cv-hero-image img{object-fit:cover!important;object-position:center 58%!important}',
+    '.ayppa-hero-new .cv-hero-image img{object-fit:cover!important;object-position:center 58%!important;animation:ayppaHeroZoom 6s ease-out forwards}',
+    '@keyframes ayppaHeroZoom{from{transform:scale(1.02)}to{transform:scale(1.1)}}',
     '.ayppa-hero-new .cv-hero-image:after{background:linear-gradient(90deg,rgba(5,17,32,.96) 0%,rgba(5,17,32,.82) 28%,rgba(5,17,32,.18) 58%,rgba(5,17,32,0) 78%),linear-gradient(0deg,rgba(5,17,32,.55),transparent 45%)!important}',
     '.ayppa-hero-copy{position:absolute;left:56px;top:38px;width:500px;max-width:46%;z-index:3;color:#f5f1eb;font-family:Georgia,"Times New Roman",serif;text-shadow:0 2px 14px #000;pointer-events:none}',
     '.ayppa-hero-copy a{pointer-events:auto}',
@@ -106,7 +107,12 @@
       });
     }
     render();
-    if (img) new MutationObserver(render).observe(img, { attributes: true, attributeFilter: ['src'] });
+    var timer = null, paused = false;
+    function arm() { clearTimeout(timer); if (!paused) timer = setTimeout(function () { var b = hero.querySelector('.cv-next'); if (b) b.click(); }, 6000); }
+    hero.addEventListener('pointerenter', function () { paused = true; clearTimeout(timer); });
+    hero.addEventListener('pointerleave', function () { paused = false; arm(); });
+    arm();
+    if (img) new MutationObserver(function () { render(); if (img) { img.style.animation = 'none'; void img.offsetWidth; img.style.animation = ''; } arm(); }).observe(img, { attributes: true, attributeFilter: ['src'] });
 
     var startX = null;
     hero.addEventListener('pointerdown', function (e) { startX = e.clientX; });
