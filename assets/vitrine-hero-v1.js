@@ -1,4 +1,4 @@
-/* AYPPA vitrine — só o hero maior (1334x400), resto intacto.
+/* AYPPA vitrine — só front interno hero grande (1334x400 fixo visível), resto intacto.
    Voltar: remover este script de crm/index.html ou abrir /crm?hero=antigo. */
 (function () {
   'use strict';
@@ -19,12 +19,12 @@
 
   var css = [
     '@media (min-width:701px){',
-    '.crm-vitrine-page .cv-home.ayppa-hero-home{grid-template-rows:min(400px,52vh) 36px 26px minmax(120px,1fr)!important}',
-    '.crm-vitrine-page .cv-hero.ayppa-hero-new{grid-row:1!important;width:min(1334px,calc(100vw - 32px))!important;height:min(400px,52vh)!important;margin:10px 0 0 calc((100% - min(1334px,calc(100vw - 32px))) / 2)!important;transform:none!important;border:1px solid #d4af37!important;border-radius:12px!important;overflow:hidden!important;z-index:2;background:#051120}',
+    '.crm-vitrine-page .cv-home.ayppa-hero-home{grid-template-rows:400px 36px 26px minmax(120px,1fr)!important}',
+    '.crm-vitrine-page .cv-hero.ayppa-hero-new{grid-row:1!important;width:min(1334px,calc(100vw - 32px))!important;height:400px!important;min-height:400px!important;margin:10px 0 0 calc((100% - min(1334px,calc(100vw - 32px))) / 2)!important;transform:none!important;border:1px solid #d4af37!important;border-radius:12px!important;overflow:hidden!important;z-index:2;background:#051120}',
     '.ayppa-hero-new .cv-eyebrow{display:none!important}',
     '.ayppa-hero-new .cv-hero-image img{object-fit:cover!important;object-position:center 58%!important}',
     '.ayppa-hero-new .cv-hero-image:after{background:linear-gradient(90deg,rgba(5,17,32,.96) 0%,rgba(5,17,32,.82) 28%,rgba(5,17,32,.18) 58%,rgba(5,17,32,0) 78%),linear-gradient(0deg,rgba(5,17,32,.55),transparent 45%)!important}',
-    '.ayppa-hero-copy{position:absolute;left:54px;top:34px;width:470px;max-width:46%;z-index:3;color:#f5f1eb;font-family:Georgia,"Times New Roman",serif;text-shadow:0 2px 14px #000;pointer-events:none}',
+    '.ayppa-hero-copy{position:absolute;left:56px;top:38px;width:500px;max-width:46%;z-index:3;color:#f5f1eb;font-family:Georgia,"Times New Roman",serif;text-shadow:0 2px 14px #000;pointer-events:none}',
     '.ayppa-hero-copy a{pointer-events:auto}',
     '.ayppa-hero-bars{display:flex;gap:8px;width:430px;max-width:100%;margin-bottom:16px;align-items:center}',
     '.ayppa-hero-bars .n{font-family:Arial,sans-serif;font-size:10px;letter-spacing:.18em;color:#e8c877;margin-right:4px}',
@@ -34,25 +34,22 @@
     '.ayppa-hero-bar.on i{animation:ayppaHeroProgress 6s linear forwards}',
     '@keyframes ayppaHeroProgress{from{width:0}to{width:100%}}',
     '.ayppa-hero-kicker{font-family:Arial,sans-serif;font-size:11px;letter-spacing:.28em;color:#e8c877}',
-    '.ayppa-hero-copy h1{font-size:43px;line-height:1.05;font-weight:400;margin:10px 0}',
+    '.ayppa-hero-copy h1{font-size:48px;line-height:1.05;font-weight:400;margin:10px 0}',
     '.ayppa-hero-copy h1 em{color:#e8c877}',
-    '.ayppa-hero-copy p{font-family:Arial,sans-serif;font-size:14px;line-height:1.45;color:#eee8da;max-width:340px;margin:0}',
-    '.ayppa-hero-meta{font-family:Arial,sans-serif;font-size:10px;letter-spacing:.18em;color:#d8c58d;margin-top:14px}',
-    '.ayppa-hero-meta b{display:block;font-family:Georgia,serif;font-size:19px;letter-spacing:0;color:#fff;margin:2px 0 8px}',
+    '.ayppa-hero-copy p{font-family:Arial,sans-serif;font-size:15px;line-height:1.45;color:#eee8da;max-width:340px;margin:0}',
+    '.ayppa-hero-meta{font-family:Arial,sans-serif;font-size:10px;letter-spacing:.18em;color:#d8c58d;margin-top:18px}',
+    '.ayppa-hero-meta b{display:block;font-family:Georgia,serif;font-size:21px;letter-spacing:0;color:#fff;margin:2px 0 8px}',
     '.ayppa-hero-actions{display:flex;gap:12px;margin-top:12px;font-family:Arial,sans-serif}',
-    '.ayppa-hero-actions a{text-decoration:none;border-radius:20px;padding:9px 18px;font-size:13px}',
+    '.ayppa-hero-actions a{text-decoration:none;border-radius:20px;padding:11px 22px;font-size:14px}',
     '.ayppa-hero-gold{background:linear-gradient(#f0d48a,#c9a24b);color:#051120;font-weight:700}',
     '.ayppa-hero-ghost{border:1px solid #e8c877;color:#fff;background:rgba(5,17,32,.35)}',
-    '.ayppa-hero-new .cv-hero-controls{position:absolute!important;right:22px!important;top:138px!important;left:auto!important;display:grid!important;gap:12px!important;z-index:4}',
-    '.ayppa-hero-new .cv-hero-controls button{width:38px!important;height:38px!important;border-radius:50%!important;border:1px solid rgba(255,255,255,.7)!important;background:rgba(5,17,32,.45)!important;color:#fff!important}',
+    '.ayppa-hero-new .cv-hero-controls{position:absolute!important;right:22px!important;top:150px!important;left:auto!important;display:grid!important;gap:12px!important;z-index:4}',
+    '.ayppa-hero-new .cv-hero-controls button{width:42px!important;height:42px!important;border-radius:50%!important;border:1px solid rgba(255,255,255,.7)!important;background:rgba(5,17,32,.45)!important;color:#fff!important}',
     '.ayppa-hero-new .cv-hero-footnote{left:auto!important;right:76px!important;bottom:16px!important;z-index:4}',
     '.ayppa-hero-new .cv-hero-footnote span{display:none!important}',
     '.ayppa-hero-mona{position:absolute;right:34px;bottom:20px;z-index:3;text-align:center;font-family:Arial,sans-serif;font-size:11px;color:#f5f1eb;pointer-events:none}',
-    '.ayppa-hero-mona img{width:72px;height:72px;border-radius:50%;object-fit:cover;border:2px solid #e8c877;display:block}',
+    '.ayppa-hero-mona img{width:84px;height:84px;border-radius:50%;object-fit:cover;border:2px solid #e8c877;display:block}',
     '.ayppa-hero-mona span{display:block;background:#0a2140;border:1px solid #d4af37;border-radius:12px;padding:4px 10px;margin-top:-8px}',
-    '}',
-    '@media (min-width:701px) and (max-height:700px){',
-    '.ayppa-hero-copy{top:20px}.ayppa-hero-copy h1{font-size:34px}.ayppa-hero-meta{margin-top:8px}.ayppa-hero-meta b{font-size:16px;margin-bottom:4px}.ayppa-hero-actions{margin-top:8px}.ayppa-hero-mona img{width:56px;height:56px}',
     '}'
   ].join('\n');
 
