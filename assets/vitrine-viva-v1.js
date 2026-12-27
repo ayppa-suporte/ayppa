@@ -54,7 +54,25 @@
   .avv-access{position:absolute;right:16px;bottom:16px;background:linear-gradient(#f0d48a,#c9a24b);color:#051120;border-radius:16px;padding:7px 14px;font-family:Arial,sans-serif;font-size:12px;font-weight:700}
   .avv-map{padding:24px;background:radial-gradient(circle at 72% 42%,rgba(212,175,55,.28),transparent 34%),#051120 url('/assets/leather-navy-estate.webp') center/620px repeat}
   .avv-map h2{font-size:34px;line-height:1.05;font-weight:400;margin:10px 0}.avv-map h2 em{color:#e8c877}.avv-map p{font-family:Arial,sans-serif;font-size:12px;color:#ddd6c8;max-width:190px}
-  .avv-brazil{position:absolute;right:8px;top:18px;width:205px;height:180px;opacity:.95}
+  .avv-map{cursor:pointer;text-align:left;font-family:Georgia,serif}
+  .avv-globe{position:absolute;right:6px;top:8px;width:188px;height:188px}
+  .avv-map .avv-kicker,.avv-map h2,.avv-map p{position:relative;z-index:1}
+  .avv-map h2{max-width:185px}.avv-map p{max-width:170px}
+  .avv-globe-hint{position:absolute;right:18px;top:196px;z-index:1;font-family:Arial,sans-serif;font-size:9px;letter-spacing:.18em;color:#e8c877}
+  .avv-sub{position:fixed;inset:0;z-index:2147483001;display:none;align-items:center;justify-content:center;background:rgba(3,8,16,.78);backdrop-filter:blur(3px)}
+  .avv-sub.on{display:flex}
+  .avv-subcard{position:relative;width:min(880px,94vw);max-height:92vh;overflow:auto;border:1px solid rgba(212,175,55,.65);border-radius:16px;background:#051120 url('/assets/leather-navy-estate.webp') center/760px repeat;color:#f5f1eb;padding:26px 30px;box-shadow:0 30px 80px #000}
+  .avv-subcard h2{font-size:36px;line-height:1.05;font-weight:400;margin:8px 0}.avv-subcard h2 em{color:#e8c877}
+  .avv-subgrid{display:grid;grid-template-columns:340px 1fr;gap:24px;align-items:center}
+  .avv-subglobe{width:340px;height:340px;cursor:pointer}
+  .avv-sub p{font-family:Arial,sans-serif;font-size:13px;line-height:1.5;color:#ddd6c8}
+  .avv-cmds{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px;font-family:Arial,sans-serif}
+  .avv-cmds a{text-decoration:none;color:#f5f1eb;border:1px solid rgba(212,175,55,.55);border-radius:10px;padding:12px 14px;background:rgba(5,17,32,.72);font-size:13px}
+  .avv-cmds a:hover{border-color:#e8c877;background:rgba(10,33,64,.85)}
+  .avv-cmds a b{display:block;color:#e8c877;font-size:14px;margin-bottom:3px}
+  .avv-cmds a.avv-cmd-gold{background:linear-gradient(#f0d48a,#c9a24b);color:#051120;font-weight:700}.avv-cmds a.avv-cmd-gold b{color:#051120}
+  .avv-subclose{position:absolute;right:14px;top:12px;width:36px;height:36px;border-radius:50%;border:1px solid rgba(212,175,55,.65);background:rgba(5,17,32,.8);color:#e8c877;font-size:18px;cursor:pointer}
+  @media(max-width:760px){.avv-subgrid{grid-template-columns:1fr}.avv-subglobe{width:min(300px,80vw);height:min(300px,80vw);margin:0 auto}}
   .avv-stats{position:absolute;left:18px;right:18px;bottom:16px;display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:8px;font-family:Arial,sans-serif}.avv-stats div{border:1px solid rgba(212,175,55,.45);border-radius:7px;padding:8px;background:rgba(5,17,32,.72)}.avv-stats b{font-size:15px}.avv-stats span{display:block;font-size:9px;color:#cfc7b6;margin-top:2px}
   .avv-edit{position:fixed;right:16px;bottom:16px;z-index:2;width:330px;background:#f5f1eb;color:#051120;border-radius:14px;padding:16px;font-family:Arial,sans-serif;box-shadow:0 18px 50px #000}.avv-edit label{font-weight:700;font-size:13px}.avv-edit input{width:100%;margin:8px 0;padding:9px}.avv-edit button{background:#051120;color:#e8c877;border:0;border-radius:16px;padding:9px 16px;cursor:pointer}
   @media(max-width:1100px){.avv-links,.avv-tag{display:none}.avv-hero{height:430px}.avv-copy{left:24px;top:28px;width:min(470px,86vw)}.avv-grid{grid-template-columns:1fr 1fr;height:auto}.avv-card{height:264px}.avv-ticker{justify-content:flex-start}}
@@ -85,13 +103,26 @@
       '<div class="avv-mona"><img src="/assets/ayppa-mago-avatar-9FuQeY-3.webp" alt="AMONNA"><span>Mona<br>Assistente AYPPA</span></div></section>' +
       '<div class="avv-ticker"><span>GANDIN</span><span>•</span><span>CNA</span><span>•</span><span>GESSELE</span><span>•</span><span>JLC</span><span>•</span><span>KADA</span><span>•</span><span>MAYBELLY</span><span>•</span><span>DALLO</span><span>•</span><span>SANTANA</span><span>•</span><span>12 MARCAS CURADAS</span></div>' +
       '<section class="avv-grid">' +
-      '<a class="avv-card avv-map" href="/mapa-global"><svg class="avv-brazil" viewBox="0 0 220 190" aria-hidden="true"><path d="M48 38 L88 18 L128 28 L166 52 L184 92 L158 128 L132 168 L104 150 L72 142 L42 108 L30 66 Z" fill="rgba(212,175,55,.08)" stroke="#d4af37" stroke-width="1.5"/><g fill="#f0d48a"><circle cx="150" cy="62" r="4"/><circle cx="126" cy="96" r="4"/><circle cx="104" cy="126" r="4"/><circle cx="82" cy="78" r="3"/><circle cx="142" cy="132" r="3"/></g><g fill="#f5f1eb" font-family="Arial" font-size="9"><text x="158" y="60">Nordeste</text><text x="132" y="94">São Paulo</text><text x="112" y="146">Centro-Oeste</text></g></svg>' +
-      '<div class="avv-kicker">MAPA GLOBAL DIGITAL TWIN</div><h2>Onde tem<br><em>oportunidade</em><br>agora</h2><p>Presença nacional com inteligência de dados para você investir melhor.</p>' +
-      '<div class="avv-stats"><div><b>Brasil</b><span>acervo em curadoria</span></div><div><b>Global</b><span>vitrine AYPPA°</span></div><div><b>Dados</b><span>oportunidade em tempo real</span></div></div></a>' +
+      '<button type="button" class="avv-card avv-map" id="avv-map-open" aria-haspopup="dialog" aria-label="Abrir Mapa Global Digital Twin"><canvas class="avv-globe" id="avv-globe-small" width="376" height="376" aria-hidden="true"></canvas>' +
+      '<div class="avv-kicker">MAPA GLOBAL DIGITAL TWIN</div><h2>Onde tem<br><em>oportunidade</em><br>agora</h2><p>Presença nacional com inteligência de dados para você investir melhor.</p><span class="avv-globe-hint">CLIQUE NO GLOBO →</span>' +
+      '<div class="avv-stats"><div><b>Brasil</b><span>acervo em curadoria</span></div><div><b>Global</b><span>vitrine AYPPA°</span></div><div><b>Dados</b><span>oportunidade em tempo real</span></div></div></button>' +
       '<a class="avv-card" href="/crm/construtoras"><img src="/assets/crm/vitrine/real/construtoras-01.webp" alt=""><div class="avv-cardshade"></div><div class="avv-cardcopy"><small>CONSTRUTORAS</small><h2>Construtoras</h2><p>Lojas e empreendimentos curados</p></div><span class="avv-access">Acessar →</span></a>' +
       '<a class="avv-card" href="/crm/mercados"><img src="/assets/crm/vitrine/real/industrial-01.webp" alt=""><div class="avv-cardshade"></div><div class="avv-cardcopy"><small>INDUSTRIAL • GALPÕES E SALAS</small><h2>Industrial galpões<br>e salas</h2><p>Galpões e salas comerciais</p></div><span class="avv-access">Acessar →</span></a>' +
       '<a class="avv-card" href="/crm/mercados"><img src="/assets/crm/vitrine/real/terrenos-01.webp" alt=""><div class="avv-cardshade"></div><div class="avv-cardcopy"><small>LOTEAMENTOS • TERRENOS E LOTES</small><h2>Loteamentos<br>terrenos e lotes</h2><p>Loteamentos planejados</p></div><span class="avv-access">Acessar →</span></a>' +
-      '</section></div>';
+      '</section></div>' +
+      '<div class="avv-sub" id="avv-sub" role="dialog" aria-modal="true" aria-label="Mapa Global Digital Twin"><div class="avv-subcard">' +
+      '<button type="button" class="avv-subclose" id="avv-sub-close" aria-label="Fechar">✕</button>' +
+      '<div class="avv-kicker">MAPA GLOBAL DIGITAL TWIN</div><h2>Onde tem <em>oportunidade</em> agora</h2>' +
+      '<div class="avv-subgrid"><canvas class="avv-subglobe" id="avv-globe-big" width="680" height="680" title="Abrir Mapa Global" aria-label="Globo girando — clique para abrir o Mapa Global"></canvas>' +
+      '<div><p>O mesmo globinho girando, com os pins. Clique no globo para abrir o Mapa Global completo, ou escolha um comando:</p>' +
+      '<div class="avv-cmds">' +
+      '<a class="avv-cmd-gold" href="/mapa-global"><b>◎ Mapa Global completo</b>Explorar o globo e os pins</a>' +
+      '<a href="/crm/construtoras"><b>Brasil</b>Empreendimentos no acervo</a>' +
+      '<a href="/crm/construtoras"><b>Américas</b>Brasil, USA e Panamá</a>' +
+      '<a href="/mapa-global"><b>Europa | Ásia | ME</b>Suíça, Luxemburgo e Mônaco</a>' +
+      '<a href="/crm/construtoras"><b>Construtoras</b>Lojas e empreendimentos curados</a>' +
+      '<a href="/crm/mercados"><b>Industrial • Loteamentos</b>Galpões, salas e terrenos</a>' +
+      '</div></div></div></div></div>';
     document.body.appendChild(root);
     document.documentElement.style.overflow='hidden';
 
@@ -119,6 +150,49 @@
     hero.addEventListener('mouseleave',function(){paused=false;show(idx);});
     document.addEventListener('keydown',function(e){if(e.key==='ArrowRight')show(idx+1); if(e.key==='ArrowLeft')show(idx-1);});
     restart();
+
+
+    /* Mesmo globinho girando (wireframe + pins dourados) no card e no subcard. */
+    var PINS=[
+      {name:'Brasil',lat:-14,lon:-52},{name:'USA',lat:39,lon:-98},{name:'Panamá',lat:9,lon:-80},
+      {name:'Mônaco',lat:44,lon:8},{name:'Suíça',lat:47,lon:8},{name:'Luxemburgo',lat:50,lon:6},
+      {name:'Nordeste',lat:-8,lon:-38},{name:'São Paulo',lat:-23,lon:-47}
+    ];
+    function drawGlobe(cv,t,big){
+      var ctx=cv.getContext('2d'),W=cv.width,H=cv.height,cx=W/2,cy=H/2,R=Math.min(W,H)*0.44;
+      ctx.clearRect(0,0,W,H);
+      var rot=t*0.00012, tilt=0.42;
+      function proj(lat,lon){
+        var la=lat*Math.PI/180, lo=lon*Math.PI/180+rot;
+        var x=Math.cos(la)*Math.sin(lo), y=Math.sin(la), z=Math.cos(la)*Math.cos(lo);
+        var y2=y*Math.cos(tilt)-z*Math.sin(tilt), z2=y*Math.sin(tilt)+z*Math.cos(tilt);
+        return {x:cx+x*R,y:cy-y2*R,z:z2};
+      }
+      ctx.lineWidth=big?2:1.6;
+      ctx.strokeStyle='rgba(240,212,138,.9)';
+      ctx.beginPath();ctx.arc(cx,cy,R,0,Math.PI*2);ctx.stroke();
+      ctx.strokeStyle='rgba(245,241,235,.38)';
+      for(var m=0;m<12;m++){ctx.beginPath();for(var a=-90;a<=90;a+=4){var q=proj(a,m*30);if(q.z>-0.02){a===-90||q.z<0?ctx.moveTo(q.x,q.y):ctx.lineTo(q.x,q.y);}}ctx.stroke();}
+      for(var par=-60;par<=60;par+=30){ctx.beginPath();for(var b=0;b<=360;b+=4){var q2=proj(par,b);if(q2.z>-0.02){b===0?ctx.moveTo(q2.x,q2.y):ctx.lineTo(q2.x,q2.y);}}ctx.stroke();}
+      PINS.forEach(function(pin){
+        var q=proj(pin.lat,pin.lon); if(q.z<0.12)return;
+        var pulse=1+0.25*Math.sin(t*0.005+pin.lon);
+        ctx.fillStyle='#e8c877';ctx.beginPath();ctx.arc(q.x,q.y,(big?7:5)*pulse,0,Math.PI*2);ctx.fill();
+        ctx.strokeStyle='rgba(232,200,119,.75)';ctx.beginPath();ctx.arc(q.x,q.y,(big?15:11)*pulse,0,Math.PI*2);ctx.stroke();
+        ctx.fillStyle='#f5f1eb';ctx.font=(big?'600 21px Arial':'600 17px Arial');
+        ctx.fillText(pin.name,q.x+12,q.y-8);
+      });
+    }
+    var globeSmall=root.querySelector('#avv-globe-small'), globeBig=root.querySelector('#avv-globe-big');
+    var sub=root.querySelector('#avv-sub');
+    (function spin(t){ drawGlobe(globeSmall,t||0,false); if(sub.classList.contains('on')) drawGlobe(globeBig,t||0,true); requestAnimationFrame(spin); })(0);
+    function openSub(){ sub.classList.add('on'); }
+    function closeSub(){ sub.classList.remove('on'); }
+    root.querySelector('#avv-map-open').addEventListener('click',openSub);
+    root.querySelector('#avv-sub-close').addEventListener('click',closeSub);
+    sub.addEventListener('click',function(e){ if(e.target===sub) closeSub(); });
+    globeBig.addEventListener('click',function(){ location.href='/mapa-global'; });
+    document.addEventListener('keydown',function(e){ if(e.key==='Escape') closeSub(); });
 
     if (new URLSearchParams(location.search).get('editar')==='hero') {
       var edit=document.createElement('form'); edit.className='avv-edit';
