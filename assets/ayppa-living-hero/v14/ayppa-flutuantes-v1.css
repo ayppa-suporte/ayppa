@@ -1,0 +1,124 @@
+/* AYPPA — rascunho privado. Apenas a vitrine /crm; nenhuma integração nova. */
+.ayppa-utility-dock[data-ayppa-floating-v1="true"] {
+  --ayppa-float-size: 64px;
+  position: fixed !important;
+  inset: 50% max(14px,env(safe-area-inset-right)) auto auto !important;
+  transform: translateY(-50%) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 14px !important;
+  width: var(--ayppa-float-size) !important;
+  height: auto !important;
+  padding: 0 !important;
+  background: none !important;
+  border: 0 !important;
+}
+.ayppa-utility-dock[data-ayppa-floating-v1="true"] [data-utility-slot="support"],
+.ayppa-utility-dock[data-ayppa-floating-v1="true"] .ayppa-utility-install {
+  display: none !important;
+}
+.ayppa-utility-dock[data-ayppa-floating-v1="true"] [data-utility-slot="assistant"],
+.ayppa-utility-dock[data-ayppa-floating-v1="true"] .ayppa-utility-share {
+  position: relative !important;
+  inset: auto !important;
+  transform: none !important;
+  width: var(--ayppa-float-size) !important;
+  height: var(--ayppa-float-size) !important;
+  margin: 0 !important;
+}
+.ayppa-utility-dock[data-ayppa-floating-v1="true"] .aiv-mic-button,
+.ayppa-utility-dock[data-ayppa-floating-v1="true"] button[data-action="ayppa-open-flyp"] {
+  position: relative !important;
+  inset: auto !important;
+  display: grid !important;
+  transform: none !important;
+  place-items: center !important;
+  box-sizing: border-box !important;
+  width: var(--ayppa-float-size) !important;
+  height: var(--ayppa-float-size) !important;
+  min-width: var(--ayppa-float-size) !important;
+  min-height: var(--ayppa-float-size) !important;
+  margin: 0 !important;
+  padding: 4px !important;
+  border: 1px solid #d4b97e !important;
+  border-radius: 50% !important;
+  box-shadow: 0 3px 10px rgba(0,0,0,.34),inset 0 0 0 2px rgba(255,239,196,.15) !important;
+  cursor: pointer;
+}
+.ayppa-utility-dock[data-ayppa-floating-v1="true"] .aiv-mic-button {
+  background: #0b1727 !important;
+}
+.ayppa-floating-avatar {
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  overflow: hidden;
+  pointer-events: none;
+}
+.ayppa-floating-avatar img {display:block;width:100%;height:100%;object-fit:cover;}
+.ayppa-utility-dock[data-ayppa-floating-v1="true"] .aiv-mic-button[data-avatar-ready="true"] > svg {
+  visibility: hidden !important;
+}
+.ayppa-utility-dock[data-ayppa-floating-v1="true"] button[data-action="ayppa-open-flyp"] > :not(.ayppa-floating-flyp-label) {
+  display: none !important;
+}
+.ayppa-floating-flyp-label {
+  display: block;
+  color: #101b29;
+  font-family: Georgia,"Times New Roman",serif;
+  font-size: 17px;
+  line-height: 1;
+  letter-spacing: -.4px;
+  font-weight: 700;
+  pointer-events: none;
+  text-shadow: 0 1px 0 rgba(255,255,255,.45);
+}
+.ayppa-utility-dock[data-ayppa-floating-v1="true"] button:focus-visible,
+.ayppa-footer-install-v1:focus-visible {
+  outline: 2px solid #fff5da !important;
+  outline-offset: 4px !important;
+}
+footer.crm-footer[data-ayppa-footer-install-v1="true"] {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px 16px !important;
+  flex-wrap: wrap !important;
+  min-height: 44px !important;
+  height: auto !important;
+  flex-shrink: 0;
+}
+footer.crm-footer .ayppa-footer-install-v1 {
+  flex: 0 0 auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-sizing: border-box !important;
+  width: auto !important;
+  min-height: 44px !important;
+  padding: 0 16px !important;
+  border: 1px solid rgba(208,177,111,.7) !important;
+  border-radius: 22px !important;
+  color: #ead29b !important;
+  background: rgba(8,19,33,.72) !important;
+  font: 600 11px/1.2 Arial,sans-serif !important;
+  cursor: pointer;
+}
+.ayppa-footer-install-v1:disabled {opacity:.45;cursor:not-allowed;}
+/* Reserva lateral somente na vitrine pequena; nós/ações nativos preservados. */
+html:has(.ayppa-utility-dock[data-ayppa-floating-v1="true"]) .cv-hero:not([data-living-expanded="true"]) .cv-hero-controls,
+html:has(.ayppa-utility-dock[data-ayppa-floating-v1="true"]) .cv-hero:not([data-living-expanded="true"]) .cv-hero-footnote {
+  right: 96px !important;
+}
+@media(max-width:760px) {
+  .ayppa-utility-dock[data-ayppa-floating-v1="true"] {top:59% !important;gap:12px !important;right:max(12px,env(safe-area-inset-right)) !important;}
+  footer.crm-footer[data-ayppa-footer-install-v1="true"] {justify-content:center !important;padding:8px 0;text-align:center;}
+  html:has(.ayppa-utility-dock[data-ayppa-floating-v1="true"]) .cv-hero:not([data-living-expanded="true"]) .cv-hero-controls {
+    top:72px !important;bottom:auto !important;left:18px !important;right:auto !important;grid-auto-flow:column;transform:none !important;
+  }
+  html:has(.ayppa-utility-dock[data-ayppa-floating-v1="true"]) .cv-hero:not([data-living-expanded="true"]) .cv-hero-footnote {
+    top:72px !important;bottom:auto !important;left:auto !important;right:12px !important;
+  }
+}
+/* O Hero ampliado mantém sua top layer/foco originais. Não promovemos o dock acima dele. */

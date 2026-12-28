@@ -1,0 +1,26 @@
+/* V11 privada: campos por snapshot; não carrega nem publica tabela. */
+.cv-hero[data-living-record-view="v11"] .living-property { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 10px 16px; }
+.cv-hero[data-living-record-view="v11"] .living-property > div { min-width: 0; }
+.cv-hero[data-living-record-view="v11"] .living-property dt { white-space: normal; overflow-wrap: normal; word-break: normal; }
+.cv-hero[data-living-record-view="v11"] .living-property [data-living-record-field][hidden] { display: none !important; }
+.cv-hero[data-living-record-view="v11"] .living-property [data-living-record-field="location"] dd { font-family: inherit; font-size: 15px; line-height: 1.35; }
+.cv-hero[data-living-record-view="v11"] .living-property [data-living-record-field="quote"] dd { font-size: 23px; white-space: nowrap; overflow-wrap: normal; word-break: normal; }
+.cv-hero[data-living-record-view="v11"] .living-property [data-living-record-field="source"] { grid-column: 1 / -1; }
+.cv-hero[data-living-record-view="v11"] .living-property [data-living-record-field="source"] dt { display: none; }
+.cv-hero[data-living-record-view="v11"] .living-property [data-living-record-field="source"] dd { font-family: inherit; font-size: 11px; line-height: 1.4; color: #f5f1eb; }
+.cv-hero[data-living-record-view="v11"] .living-property [data-living-record-field="source"] dd::before { display: none; }
+.cv-hero[data-living-record-view="v11"] .living-heading > em { font-size: .86em; }
+.cv-hero[data-living-record-view="v11"]:not([data-living-expanded="true"]) .living-property [data-living-developer-group],
+.cv-hero[data-living-record-view="v11"]:not([data-living-expanded="true"]) .living-property [data-living-project-group] { display: none; }
+.cv-hero[data-living-record-view="v11"]:not([data-living-expanded="true"]) .living-property [data-living-record-field="quote"] dd { font-size: 18px; }
+.cv-hero[data-living-record-view="v11"]:not([data-living-expanded="true"]) .living-property [data-living-record-field="source"] dd { font-size: 10px; }
+@media(max-width:760px) {
+  .cv-hero[data-living-record-view="v11"]:not([data-living-expanded="true"]) .living-heading { translate: 0 22px; }
+  .cv-hero[data-living-record-view="v11"]:not([data-living-expanded="true"]) .living-property [data-living-record-field="quote"] dd { font-size: 15px; width: max-content; }
+}
+@media(max-width:760px) {
+  .cv-hero[data-living-record-view="v11"] .living-property { gap: 8px 12px; }
+  .cv-hero[data-living-record-view="v11"] .living-property [data-living-record-field="quote"] dd { font-size: 18px; }
+  .cv-hero[data-living-record-view="v11"] .living-property [data-living-record-field="location"] dd { font-size: 13px; }
+  .cv-hero[data-living-record-view="v11"] .living-heading > em { font-size: .91em; line-height: 1.2; }
+}

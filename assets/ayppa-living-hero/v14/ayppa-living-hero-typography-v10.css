@@ -1,0 +1,97 @@
+/* AYPPA — v10 privada. Referência Frente Mar / assinatura já usados no Portal. */
+@font-face {
+  font-family: "AYPPA Hero Signature";
+  src: url("fonts/PinyonScript-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+.cv-hero[data-ayppa-living-visual="v1"] {
+  --living-neon-palette: warm;
+  --living-neon-top: #e8cc7f;
+  --living-neon-mid: #d8b860;
+  --living-neon-deep: #bb9041;
+  --living-neon-end: #dfc16b;
+  --living-neon-glow: rgba(201,168,106,.40);
+  --living-signature-glow: rgba(255,226,183,.48);
+}
+.cv-hero[data-ayppa-living-visual="v1"]:has(.cv-hero-image :is(img,video)[src*="/360/cartier/"]) {
+  --living-neon-palette: ocean;
+  --living-neon-top: #f7e7b1;
+  --living-neon-mid: #e6d195;
+  --living-neon-deep: #c2a164;
+  --living-neon-end: #efdbad;
+  --living-neon-glow: rgba(240,218,167,.42);
+  --living-signature-glow: rgba(210,235,255,.50);
+}
+.cv-hero[data-ayppa-living-visual="v1"] .living-heading {
+  font-family: Georgia,"Times New Roman",serif;
+  font-weight: 400;
+  font-size: clamp(30px,3.3vw,46px);
+  line-height: 1.16;
+  letter-spacing: -.015em;
+  color: #d8b860;
+  text-shadow: none;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+.cv-hero[data-ayppa-living-visual="v1"] .living-heading > span {
+  font-family: Georgia,"Times New Roman",serif;
+  font-style: normal;
+  font-weight: 400;
+  color: #d8b860;
+}
+.cv-hero[data-ayppa-living-visual="v1"] [data-living-title] .living-reveal-ink,
+.cv-hero[data-ayppa-living-visual="v1"] [data-living-title]:not(:has(.living-reveal-ink)) {
+  color: #d8b860;
+  background: repeating-linear-gradient(0deg,rgba(255,249,214,.16) 0,rgba(255,249,214,.16) .5px,rgba(112,77,29,.08) .5px,rgba(112,77,29,.08) 1px,transparent 1px,transparent 2px),linear-gradient(180deg,var(--living-neon-top),var(--living-neon-mid) 28%,var(--living-neon-deep) 58%,var(--living-neon-end));
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: .1px #d4b774;
+  text-shadow: 0 1px 0 rgba(96,67,31,.45),0 2px 2px rgba(0,0,0,.38);
+  filter: drop-shadow(0 0 2px var(--living-neon-glow)) drop-shadow(0 0 6px rgba(229,189,109,.24));
+}
+.cv-hero[data-ayppa-living-visual="v1"] .living-heading > em {
+  font-family: "AYPPA Hero Signature","Pinyon Script",Georgia,serif;
+  font-size: 1.12em;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 1.25;
+  letter-spacing: .02em;
+  color: var(--living-signature-color,#f5f1eb);
+  -webkit-text-fill-color: var(--living-signature-color,#f5f1eb);
+  text-shadow: 0 0 2px var(--living-signature-glow),0 0 8px rgba(255,255,255,.22),0 2px 4px rgba(0,0,0,var(--living-signature-shadow-alpha,.72));
+}
+.cv-hero[data-ayppa-living-visual="v1"] .living-copy:is(:lang(ar),:lang(ru)) .living-heading > em {
+  font-family: Georgia,"Times New Roman",serif;
+  font-size: 1em;
+  font-style: normal;
+  letter-spacing: 0;
+}
+.cv-hero[data-ayppa-living-visual="v1"] .living-description {
+  color: rgba(250,249,246,.90);
+  font-weight: 400;
+  text-shadow: 0 1px 6px rgba(0,0,0,.25);
+}
+.cv-hero[data-ayppa-living-visual="v1"] .living-property dt {
+  color: #faeed3;
+  text-shadow: 0 1px 2px rgba(0,0,0,.70);
+}
+.cv-hero[data-ayppa-living-visual="v1"] .living-property dd {
+  font-family: Georgia,"Times New Roman",serif;
+  font-weight: 400;
+  font-size: 20px;
+  color: #eedab5;
+  text-shadow: 0 0 2px var(--living-neon-glow),0 1px 3px rgba(0,0,0,.65);
+}
+.cv-hero[data-living-expanded="true"] .living-heading {font-size:clamp(38px,4vw,62px);}
+@media(max-width:760px) {
+  .cv-hero[data-ayppa-living-visual="v1"] .living-heading {font-size:24px;}
+  .cv-hero[data-living-expanded="true"] .living-heading {font-size:30px;}
+  .cv-hero[data-ayppa-living-visual="v1"] .living-property dd {font-size:17px;}
+}
+@media(max-height:700px) and (min-width:761px) {
+  .cv-hero[data-ayppa-living-visual="v1"]:not([data-living-expanded="true"]) .living-heading {font-size:30px;}
+}

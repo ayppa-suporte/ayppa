@@ -1,0 +1,83 @@
+/* V12 privada: referências Frente Mar/Georgia e Pinyon; sem placa atrás dos dados. */
+.cv-hero[data-ayppa-living-visual="v1"] .living-support-glass,
+.cv-hero[data-ayppa-living-visual="v1"] .living-description,
+.cv-hero[data-ayppa-living-visual="v1"] .living-property,
+.cv-hero[data-ayppa-living-visual="v1"] .living-property > div {
+  background: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+.cv-hero[data-ayppa-living-visual="v1"] .living-support-glass { padding: 0 !important; }
+.cv-hero[data-ayppa-living-visual="v1"] .living-description,
+.cv-hero[data-ayppa-living-visual="v1"] .living-property dt,
+.cv-hero[data-ayppa-living-visual="v1"] [data-living-record-field="location"] dd,
+.cv-hero[data-ayppa-living-visual="v1"] [data-living-record-field="source"] dd {
+  color: #fff !important;
+  text-shadow: 0 0 2px rgba(255,255,255,.96),0 0 7px rgba(232,244,255,.68),0 1px 2px rgba(0,0,0,.8) !important;
+}
+.cv-hero[data-ayppa-living-visual="v1"] .living-heading > em {
+  color: var(--living-signature-color,#fff);
+  -webkit-text-fill-color: var(--living-signature-color,#fff);
+  text-shadow: 0 0 2px rgba(255,255,255,.96),0 0 8px var(--living-signature-glow),0 0 15px rgba(255,255,255,.36),0 2px 3px rgba(0,0,0,.7);
+}
+.cv-hero[data-ayppa-living-visual="v1"] [data-living-title] .living-reveal-ink,
+.cv-hero[data-ayppa-living-visual="v1"] [data-living-title]:not(:has(.living-reveal-ink)),
+.cv-hero[data-ayppa-living-visual="v1"] [data-living-developer],
+.cv-hero[data-ayppa-living-visual="v1"] [data-living-project],
+.cv-hero[data-ayppa-living-visual="v1"] [data-living-record-field="quote"] dd {
+  font-family: Georgia,"Times New Roman",serif !important;
+  font-weight: 400 !important;
+  font-style: normal !important;
+  color: #d8b860;
+  background: repeating-linear-gradient(0deg,rgba(255,249,214,.16) 0,rgba(255,249,214,.16) .5px,rgba(112,77,29,.08) .5px,rgba(112,77,29,.08) 1px,transparent 1px,transparent 2px),linear-gradient(180deg,var(--living-neon-top),var(--living-neon-mid) 28%,var(--living-neon-deep) 58%,var(--living-neon-end)) !important;
+  background-clip: text !important;
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: .1px #d4b774;
+  text-shadow: none !important;
+  filter: drop-shadow(0 1px 1px rgba(0,0,0,.96)) drop-shadow(0 0 1px rgba(255,247,205,.9)) drop-shadow(0 0 7px var(--living-neon-glow));
+}
+.cv-hero[data-living-expanded="true"] .cv-hero-controls {
+  position: absolute !important;
+  top: auto !important;
+  bottom: 24px !important;
+  left: auto !important;
+  right: 22px !important;
+  transform: none !important;
+  display: flex !important;
+  flex-direction: row !important;
+  gap: 8px !important;
+  width: auto !important;
+}
+.cv-hero[data-living-expanded="true"] .cv-hero-controls button {
+  width: 44px !important;
+  height: 44px !important;
+  min-width: 44px !important;
+  min-height: 44px !important;
+  padding: 12px !important;
+  border: 1px solid rgba(216,182,119,.42) !important;
+  background: rgba(4,11,23,.18) !important;
+  box-shadow: none !important;
+  color: #f3e7cc !important;
+}
+.cv-home[data-living-expanded-home="true"] .ayppa-utility-dock[data-living-expanded-dock="v12"] {
+  position: absolute !important;
+  inset: 50% 18px auto auto !important;
+  transform: translateY(-50%) !important;
+  z-index: 25 !important;
+}
+@media(max-width:760px) {
+  .cv-hero[data-living-expanded="true"][data-living-record-view="v11"] .living-copy {
+    width: calc(100% - 112px) !important;
+    left: 20px !important;
+    right: auto !important;
+  }
+  .cv-hero[data-living-expanded="true"] .living-property [data-living-record-field="location"],
+  .cv-hero[data-living-expanded="true"] .living-property [data-living-record-field="quote"] { grid-column: 1 / -1; }
+  .cv-hero[data-living-expanded="true"] .cv-hero-controls { bottom: 184px !important; right: 18px !important; }
+  .cv-home[data-living-expanded-home="true"] .ayppa-utility-dock[data-living-expanded-dock="v12"] { right: 10px !important; }
+}

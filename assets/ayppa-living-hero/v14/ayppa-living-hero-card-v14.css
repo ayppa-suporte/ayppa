@@ -1,0 +1,50 @@
+/* Hero v14-r2 — card compacto: mesmo acabamento da ampliação, sem película lateral. */
+.cv-home[data-ayppa-living-home="v1"] > .cv-hero[data-ayppa-living-visual="v1"]:not([data-living-expanded="true"])::after {
+  background: linear-gradient(0deg,rgba(0,0,0,.48),rgba(0,0,0,.14) 11%,transparent 23%) !important;
+}
+.cv-home[data-ayppa-living-home="v1"] > .cv-hero[data-ayppa-living-visual="v1"]:not([data-living-expanded="true"]) .living-copy {
+  top: 48px !important;
+  bottom: auto !important;
+  justify-content: flex-start !important;
+}
+.cv-home[data-ayppa-living-home="v1"] > .cv-hero[data-ayppa-living-visual="v1"]:not([data-living-expanded="true"]) .living-heading {
+  translate: none !important;
+}
+.cv-home[data-ayppa-living-home="v1"] > .cv-hero[data-ayppa-living-visual="v1"]:not([data-living-expanded="true"]) .cv-hero-controls {
+  position: absolute !important;
+  top: auto !important;
+  bottom: 14px !important;
+  left: auto !important;
+  right: 100px !important;
+  width: auto !important;
+  height: auto !important;
+  display: flex !important;
+  flex-direction: row !important;
+  gap: 8px !important;
+  transform: none !important;
+}
+.cv-home[data-ayppa-living-home="v1"] > .cv-hero[data-ayppa-living-visual="v1"]:not([data-living-expanded="true"]) .cv-hero-controls > button {
+  width: 44px !important;
+  height: 44px !important;
+  min-width: 44px !important;
+  min-height: 44px !important;
+  padding: 12px !important;
+  color: #f3e7cc !important;
+  background: rgba(4,11,23,.18) !important;
+  border: 1px solid rgba(216,182,119,.42) !important;
+  box-shadow: none !important;
+}
+.cv-home[data-ayppa-living-home="v1"] > .cv-hero[data-ayppa-living-visual="v1"]:not([data-living-expanded="true"]) .cv-hero-footnote {
+  top: 14px !important;
+  bottom: auto !important;
+  left: auto !important;
+  right: 14px !important;
+}
+@media(max-width:760px) {
+  .cv-home[data-ayppa-living-home="v1"] > .cv-hero[data-ayppa-living-visual="v1"]:not([data-living-expanded="true"]) .living-copy { top: 54px !important; }
+  .cv-home[data-ayppa-living-home="v1"] > .cv-hero[data-ayppa-living-visual="v1"]:not([data-living-expanded="true"]) .cv-hero-controls {
+    bottom: 110px !important;
+    left: 18px !important;
+    right: auto !important;
+  }
+}

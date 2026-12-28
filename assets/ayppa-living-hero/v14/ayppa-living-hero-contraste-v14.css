@@ -1,0 +1,19 @@
+/* V14 privada: caixa alta apenas na apresentação; contraste sem placas atrás do texto. */
+.cv-hero[data-ayppa-living-visual="v1"] [data-living-title],
+.cv-hero[data-ayppa-living-visual="v1"] [data-living-developer],
+.cv-hero[data-ayppa-living-visual="v1"] [data-living-project] {
+  text-transform: uppercase !important;
+}
+.cv-hero[data-ayppa-living-visual="v1"] .living-heading > [data-living-emphasis],
+.cv-hero[data-ayppa-living-visual="v1"] .living-heading > [data-living-emphasis] .living-reveal-ink {
+  color: var(--living-signature-color,#faf7f0) !important;
+  -webkit-text-fill-color: var(--living-signature-color,#faf7f0) !important;
+  -webkit-text-stroke: .15px var(--living-signature-outline,rgba(12,22,32,.94));
+  text-shadow: var(--living-signature-shadow,0 0 1px rgba(255,255,255,.95),0 0 5px rgba(255,255,255,.5)) !important;
+}
+.cv-hero[data-ayppa-living-visual="v1"] .living-heading > [data-living-emphasis] {
+  filter: drop-shadow(0 1px 1px rgba(0,0,0,.96)) drop-shadow(0 1px 3px rgba(0,0,0,.6));
+}
+@media(max-width:760px) {
+  .cv-hero[data-living-expanded="true"] .living-heading > [data-living-title] { font-size: 26px !important; }
+}
