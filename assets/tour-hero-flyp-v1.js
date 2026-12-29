@@ -19,7 +19,7 @@
     if (document.getElementById("ayppa-thf-style")) return;
     const s = document.createElement("style"); s.id = "ayppa-thf-style";
     s.textContent = `
-#ayppa-thf{position:fixed;inset:0;z-index:2147483000;background:rgba(3,8,18,.94);color:#fff;font-family:inherit;display:flex;flex-direction:column;padding:max(14px,env(safe-area-inset-top)) 16px 18px;box-sizing:border-box}
+#ayppa-thf{position:fixed!important;display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;inset:0;z-index:2147483000;background:rgba(3,8,18,.94);color:#fff;font-family:inherit;display:flex;flex-direction:column;padding:max(14px,env(safe-area-inset-top)) 16px 18px;box-sizing:border-box}
 #ayppa-thf *{box-sizing:border-box}
 .ayppa-thf-top{display:flex;align-items:center;gap:12px;max-width:1280px;width:100%;margin:0 auto}
 .ayppa-thf-title{font-size:clamp(20px,3vw,34px);font-weight:700;letter-spacing:.04em;color:#e8c766;margin-right:auto}
@@ -92,8 +92,22 @@
     panel.querySelectorAll("[data-thf-tab]").forEach(b => b.onclick = () => show(b.dataset.thfTab));
     show(kind);
   }
+  function tourActive() {
+    const txt = document.body?.innerText || "";
+    if (/Tour\s*[•·-]\s*Villa Maiorca/i.test(txt)) return true;
+    const tabs=[...document.querySelectorAll("button,a,[role='tab'],[role='button']")].filter(e=>["fotos","tour","obras","informações","tabelas"].includes(norm(e.textContent)));
+    const tour=tabs.find(e=>norm(e.textContent)==="tour");
+    if(!tour) return false;
+    if(tour.getAttribute("aria-selected")==="true"||/(^|\s)(active|selected|ativo)(\s|$)/i.test(tour.className||"")) return true;
+    const bg=getComputedStyle(tour).backgroundColor;
+    const others=tabs.filter(e=>e!==tour).map(e=>getComputedStyle(e).backgroundColor);
+    return others.length>0 && others.every(x=>x!==bg);
+  }
   function ensureButtons() {
-    if (!onMaiorca()) return;
+    if (!onMaiorca() || !tourActive()) {
+      document.querySelectorAll("[data-ayppa-thf-bottom],[data-ayppa-hero-btn],[data-ayppa-flyp-btn]").forEach(b=>b.remove());
+      return;
+    }
     document.querySelectorAll("[data-ayppa-hero-btn],[data-ayppa-flyp-btn]").forEach(b=>{ if(!b.closest("[data-ayppa-thf-bottom]")) b.remove(); });
     if (document.querySelector("[data-ayppa-thf-bottom]")) return;
     const els=[...document.querySelectorAll("button,a,[role='button']")];
@@ -107,13 +121,19 @@
     [["HERO","hero","data-ayppa-hero-btn"],["FLYP°","flyp","data-ayppa-flyp-btn"]].forEach(([label,kind,attr])=>{
       const b=document.createElement("button"); b.type="button"; b.textContent=label; b.setAttribute(attr,"1");
       b.className=anchor.className||""; b.style.cssText=anchor.style?.cssText||"";
-      b.style.cursor="pointer"; b.style.color="#e8c766"; b.style.fontWeight="700"; b.style.minWidth="92px";
-      b.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();open(null,kind);});
+      b.style.setProperty("pointer-events","auto","important"); b.style.setProperty("position","relative","important"); b.style.setProperty("z-index","10","important"); b.style.cursor="pointer"; b.style.color="#e8c766"; b.style.fontWeight="700"; b.style.minWidth="92px";
+      b.dataset.thfKind=kind; b.onclick=e=>{e.preventDefault();e.stopPropagation();open(null,kind);};
       row.appendChild(b);
     });
     anchor.after(row);
   }
+  document.addEventListener("click",e=>{
+    const b=e.target.closest?.("[data-ayppa-hero-btn],[data-ayppa-flyp-btn]");
+    if(!b) return;
+    e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+    open(null,b.dataset.thfKind||(b.hasAttribute("data-ayppa-flyp-btn")?"flyp":"hero"));
+  },true);
   new MutationObserver(ensureButtons).observe(document.documentElement,{childList:true,subtree:true});
-  setInterval(ensureButtons,800); ensureButtons();
+  setInterval(ensureButtons,300); ensureButtons();
   document.addEventListener("keydown", e => { if (e.key === "Escape" && panel) close(); });
 })();
