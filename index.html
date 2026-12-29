@@ -110,6 +110,86 @@
     
     <script defer src="/assets/villa-maiorca-correcao-v1.js?v=villa-maiorca-correcao-v2"></script>
     <script defer src="/assets/hero-flyp-v7.js?v=7"></script>
+<script>
+// HERO/FLYP inline v8: botoes so na aba Tour Villa Maiorca, embaixo.
+(() => {
+  if (window.__AYPPA_THF_V8__) return; window.__AYPPA_THF_V8__ = 1;
+  const BASE = "/assets/tour-hero-flyp/villa-maiorca/";
+  const ITEMS = [["01-fachada","Fachada"],["02-aerea","Vista aérea"],["03-orla","Vista da orla"]];
+  let panel = null; const urls = [];
+  const norm = s => (s||"").replace(/\s+/g," ").trim().toLowerCase();
+  let lastTab = "";
+  document.addEventListener("click", e => {
+    const t = e.target.closest && e.target.closest("button,a,[role='tab']");
+    const label = norm(t && t.textContent);
+    if (["fotos","tour","obras","informações","tabelas"].includes(label)) lastTab = label;
+  }, true);
+  function tourOpen() {
+    let p = location.pathname || "";
+    try { p = decodeURIComponent(p); } catch(_){}
+    if (!/villa[- ]maiorca/i.test(p)) return false;
+    const txt = document.body ? document.body.innerText || "" : "";
+    if (/Tour\s*[•·-]\s*Villa Maiorca/i.test(txt)) return true;
+    return lastTab === "tour";
+  }
+  function stopVideos(){ if(panel) panel.querySelectorAll("video").forEach(v=>{v.pause();v.removeAttribute("src");v.load();}); while(urls.length) URL.revokeObjectURL(urls.pop()); }
+  function close(){ stopVideos(); if(panel) panel.remove(); panel = null; }
+  async function loadVideo(video, path){
+    try{ const r = await fetch(path); if(!r.ok) throw 0;
+      const b64 = (await r.text()).trim(); const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for(let i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
+      const url = URL.createObjectURL(new Blob([bytes],{type:"video/mp4"}));
+      urls.push(url); video.src=url; video.play().catch(()=>{});
+    }catch(_){ video.setAttribute("aria-label","Vídeo indisponível"); }
+  }
+  function show(kind){
+    if(!panel) return; stopVideos();
+    panel.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.tab===kind)));
+    const body = panel.querySelector(".thf-body"); const suffix = kind;
+    body.innerHTML = ITEMS.map(([id,label]) =>
+      `<figure style="margin:0;background:#071426;border:1px solid rgba(232,199,102,.55);border-radius:18px;overflow:hidden"><video muted loop playsinline controls preload="metadata" aria-label="${label}" style="display:block;width:100%;background:#000;object-fit:cover;aspect-ratio:${kind==="hero"?"16/9":"9/16"}"></video><figcaption style="padding:10px 14px;color:#f5e7bd;font-weight:650">${label} · 6s</figcaption></figure>`).join("");
+    body.style.gridTemplateColumns = kind==="hero" ? "repeat(auto-fit,minmax(min(360px,100%),1fr))" : "repeat(auto-fit,minmax(min(240px,72vw),300px))";
+    body.querySelectorAll("video").forEach((video,i)=>{
+      video.addEventListener("click",()=>{ if(video.requestFullscreen) video.requestFullscreen().catch(()=>{}); });
+      loadVideo(video, BASE + ITEMS[i][0] + "-" + suffix + "-6s.mp4.b64");
+    });
+  }
+  function open(kind){
+    close();
+    panel = document.createElement("section");
+    panel.id = "ayppa-thf-panel";
+    panel.style.cssText = "position:fixed;inset:0;z-index:2147483000;background:rgba(3,8,18,.94);color:#fff;display:flex;flex-direction:column;padding:14px 16px 18px;box-sizing:border-box;font-family:inherit";
+    panel.innerHTML = `<div style="display:flex;align-items:center;gap:12px;max-width:1280px;width:100%;margin:0 auto"><div style="font-size:clamp(20px,3vw,34px);font-weight:700;color:#e8c766;margin-right:auto">Villa Maiorca</div><button type="button" data-close aria-label="Fechar" style="width:44px;height:44px;border-radius:999px;border:1px solid rgba(232,199,102,.85);background:#0a1b31;color:#fff;font-size:22px;cursor:pointer">×</button></div>
+    <nav style="display:flex;gap:8px;justify-content:center;margin:16px auto;width:100%;max-width:640px">
+      <button type="button" data-tab="hero" style="flex:1;border:1px solid rgba(232,199,102,.85);background:#0a1b31;color:#fff;border-radius:999px;padding:11px 24px;font:inherit;font-weight:700;cursor:pointer">HERO</button>
+      <button type="button" data-tab="flyp" style="flex:1;border:1px solid rgba(232,199,102,.85);background:#0a1b31;color:#fff;border-radius:999px;padding:11px 24px;font:inherit;font-weight:700;cursor:pointer">FLYP°</button>
+    </nav><div class="thf-body" style="display:grid;gap:16px;overflow:auto;width:100%;max-width:1280px;margin:0 auto;justify-content:center"></div>`;
+    document.body.appendChild(panel);
+    panel.querySelector("[data-close]").onclick = close;
+    panel.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>show(b.dataset.tab));
+    show(kind);
+  }
+  function ensure(){
+    let dock = document.getElementById("ayppa-thf-dock");
+    if (!tourOpen()) { if(dock) dock.remove(); return; }
+    if (dock) return;
+    dock = document.createElement("div"); dock.id = "ayppa-thf-dock";
+    dock.style.cssText = "position:fixed;right:12vw;bottom:4vh;z-index:2147482000;display:flex;gap:8px";
+    [["HERO","hero"],["FLYP°","flyp"]].forEach(([label,kind])=>{
+      const b = document.createElement("button"); b.type="button"; b.textContent=label;
+      b.style.cssText = "min-width:104px;min-height:52px;padding:10px 18px;border-radius:8px;border:1px solid rgba(232,199,102,.75);background:rgba(18,52,96,.96);color:#e8c766;font:inherit;font-weight:700;letter-spacing:.04em;cursor:pointer;box-shadow:0 4px 18px rgba(0,0,0,.35)";
+      b.onclick = e => { e.preventDefault(); e.stopPropagation(); open(kind); };
+      dock.appendChild(b);
+    });
+    document.body.appendChild(dock);
+  }
+  new MutationObserver(ensure).observe(document.documentElement,{childList:true,subtree:true});
+  setInterval(ensure,300); ensure();
+  document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&panel) close(); });
+})();
+</script>
+
     <link rel="stylesheet" crossorigin href="/assets/index-DV3TIO65.css?v=portal-catalog-reader-v23">
     <script defer src="/assets/hive-consumer-loader-v24.js?v=hive-consumer-loader-v24"></script>
       <link rel="stylesheet" href="/assets/mago-leque-layout-v1.css?v=leque-layout-v1">
