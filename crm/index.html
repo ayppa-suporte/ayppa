@@ -36,13 +36,15 @@
   <script type="module" src="/assets/ayppa-broker-network-connection-v1.js"></script>
 
 <script>
-// HERO/FLYP inline v13: botoes so na aba Tour Villa Maiorca, embaixo junto de Compartilhar/Criar.
-// Causa v12: deteccao por texto generico (qualquer .active/aria-selected com texto de aba vetava)
-// e dock fixo calculado por retangulo. v13 usa o id real da aba do bundle (#gbv-tab-tour)
-// e insere os botoes dentro de .gbv-panel-actions, no fluxo, mesmo padrao gbv-outline.
+// HERO/FLYP inline v14: botoes so na aba Tour Villa Maiorca, embaixo junto de Compartilhar/Criar.
+// Causa v13 nao abrir: a ficha e um <dialog> nativo showModal (bundle: sem host embutido,
+// renderiza dialog e chama showModal). A sobretela era criada no document.body, fora do
+// dialog modal: fica na camada de baixo/inert, nenhum z-index vence a top layer.
+// v14 cria a sobretela DENTRO do dialog aberto, clique por delegacao capture no document,
+// Escape fecha so a sobretela (sem fechar a ficha) e os 4 botoes dividem a fileira igual.
 (() => {
-  if (window.__AYPPA_THF_V13__) return; window.__AYPPA_THF_V13__ = 1;
-  document.documentElement.dataset.ayppaThf = "v13";
+  if (window.__AYPPA_THF_V14__) return; window.__AYPPA_THF_V14__ = 1;
+  document.documentElement.dataset.ayppaThf = "v14";
   const BASE = "/assets/tour-hero-flyp/villa-maiorca/";
   const ITEMS = [["01-fachada","Fachada"],["02-aerea","Vista aérea"],["03-orla","Vista da orla"]];
   let panel = null; const urls = [];
@@ -80,42 +82,81 @@
       loadVideo(video, BASE + ITEMS[i][0] + "-" + kind + "-6s.mp4.b64");
     });
   }
-  function open(kind){
+  function open(kind, fromBtn){
     close();
     panel = document.createElement("section");
     panel.id = "ayppa-thf-panel";
-    panel.style.cssText = "position:fixed;inset:0;z-index:2147483000;background:rgba(3,8,18,.94);color:#fff;display:flex;flex-direction:column;padding:14px 16px 18px;box-sizing:border-box;font-family:inherit";
+    panel.setAttribute("role","dialog");
+    panel.setAttribute("aria-label", kind === "hero" ? "Vídeos HERO Villa Maiorca" : "Vídeos FLYP Villa Maiorca");
+    panel.style.cssText = "position:fixed;inset:0;z-index:2147483000;background:rgba(3,8,18,.94);color:#fff;display:flex;flex-direction:column;padding:14px 16px 18px;box-sizing:border-box;font-family:inherit;overflow:auto";
     panel.innerHTML = `<div style="display:flex;align-items:center;gap:12px;max-width:1280px;width:100%;margin:0 auto"><div style="font-size:clamp(20px,3vw,34px);font-weight:700;color:#e8c766;margin-right:auto">Villa Maiorca</div><button type="button" data-close aria-label="Fechar" style="width:44px;height:44px;border-radius:999px;border:1px solid rgba(232,199,102,.85);background:#0a1b31;color:#fff;font-size:22px;cursor:pointer">×</button></div>
     <nav style="display:flex;gap:8px;justify-content:center;margin:16px auto;width:100%;max-width:640px">
       <button type="button" data-tab="hero" style="flex:1;border:1px solid rgba(232,199,102,.85);background:#0a1b31;color:#fff;border-radius:999px;padding:11px 24px;font:inherit;font-weight:700;cursor:pointer">HERO</button>
       <button type="button" data-tab="flyp" style="flex:1;border:1px solid rgba(232,199,102,.85);background:#0a1b31;color:#fff;border-radius:999px;padding:11px 24px;font:inherit;font-weight:700;cursor:pointer">FLYP°</button>
     </nav><div class="thf-body" style="display:grid;gap:16px;overflow:auto;width:100%;max-width:1280px;margin:0 auto;justify-content:center"></div>`;
-    document.body.appendChild(panel);
-    panel.querySelector("[data-close]").onclick = close;
-    panel.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>show(b.dataset.tab));
+    // Dentro do dialog modal da ficha (top layer); fora dele a sobretela fica inert/atras.
+    const host = (fromBtn && fromBtn.closest && fromBtn.closest("dialog")) ||
+      document.querySelector("dialog[open]") || document.body;
+    host.appendChild(panel);
     show(kind);
+    const closeBtn = panel.querySelector("[data-close]");
+    if (closeBtn && closeBtn.focus) closeBtn.focus({preventScroll:true});
   }
+  // Delegacao capture: sobrevive a re-render/recriacao dos botoes e nao depende de onclick.
+  document.addEventListener("click", e => {
+    const t = e.target;
+    if (!t || !t.closest) return;
+    const btn = t.closest("#ayppa-thf-hero,#ayppa-thf-flyp");
+    if (btn) {
+      e.preventDefault(); e.stopPropagation();
+      open(btn.id === "ayppa-thf-hero" ? "hero" : "flyp", btn);
+      return;
+    }
+    if (panel && t.closest("#ayppa-thf-panel [data-close]")) {
+      e.preventDefault(); e.stopPropagation(); close(); return;
+    }
+    const tab = panel && t.closest("#ayppa-thf-panel [data-tab]");
+    if (tab) {
+      e.preventDefault(); e.stopPropagation(); show(tab.dataset.tab); return;
+    }
+    if (panel && t === panel) { e.preventDefault(); e.stopPropagation(); close(); }
+  }, true);
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && panel) { e.preventDefault(); e.stopPropagation(); close(); }
+  }, true);
+  // Escape no dialog modal dispara cancel: com sobretela aberta, fecha so ela.
+  document.addEventListener("cancel", e => {
+    if (panel) { e.preventDefault(); e.stopPropagation(); close(); }
+  }, true);
   function makeButton(label, kind) {
     const b = document.createElement("button");
     b.type = "button"; b.id = "ayppa-thf-" + kind; b.className = "gbv-outline";
     b.textContent = label; b.setAttribute("data-ayppa-thf", kind);
-    b.onclick = e => { e.preventDefault(); e.stopPropagation(); open(kind); };
     return b;
   }
   function ensure(){
     const heroBtn = document.getElementById("ayppa-thf-hero");
     const flypBtn = document.getElementById("ayppa-thf-flyp");
-    if (!tourSelected()) { if(heroBtn) heroBtn.remove(); if(flypBtn) flypBtn.remove(); return; }
+    if (!tourSelected()) {
+      if(heroBtn) heroBtn.remove(); if(flypBtn) flypBtn.remove();
+      if(panel) close();
+      return;
+    }
     const actions = document.querySelector(".gbv-floating-footer .gbv-panel-actions") || document.querySelector(".gbv-panel-actions");
     if (!actions) return;
     if (!heroBtn) actions.appendChild(makeButton("HERO","hero"));
     else if (heroBtn.parentElement !== actions) actions.appendChild(heroBtn);
     if (!flypBtn) actions.appendChild(makeButton("FLYP°","flyp"));
     else if (flypBtn.parentElement !== actions) actions.appendChild(flypBtn);
+    // Os 4 na mesma fileira, mesmo tamanho: sem FLYP largo sozinho embaixo.
+    actions.style.flexWrap = "nowrap";
+    [...actions.children].forEach(el => {
+      el.style.flex = "1 1 0";
+      el.style.minWidth = "0";
+    });
   }
   new MutationObserver(ensure).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:["aria-selected"]});
   setInterval(ensure,400); ensure();
-  document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&panel) close(); });
 })();
 </script>
 
