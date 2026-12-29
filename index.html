@@ -111,9 +111,9 @@
     <script defer src="/assets/villa-maiorca-correcao-v1.js?v=villa-maiorca-correcao-v2"></script>
     
 <script>
-// HERO/FLYP inline v11: botoes so na aba Tour Villa Maiorca, embaixo.
+// HERO/FLYP inline v12: botoes so na aba Tour Villa Maiorca, embaixo.
 (() => {
-  if (window.__AYPPA_THF_V11__) return; window.__AYPPA_THF_V11__ = 1;
+  if (window.__AYPPA_THF_V12__) return; window.__AYPPA_THF_V12__ = 1; document.documentElement.dataset.ayppaThf="v12";
   const BASE = "/assets/tour-hero-flyp/villa-maiorca/";
   const ITEMS = [["01-fachada","Fachada"],["02-aerea","Vista aérea"],["03-orla","Vista da orla"]];
   let panel = null; const urls = [];
@@ -130,9 +130,12 @@
     let p = location.pathname || "";
     try { p = decodeURIComponent(p); } catch(_){}
     if (!/villa[- ]maiorca/i.test(p) || !document.body) return false;
+    const sel=[...document.querySelectorAll("[aria-selected='true'],[aria-current='true'],.active,[data-active='true']")].map(e=>norm(e.textContent));
+    if (sel.some(t=>["fotos","obras","informações","tabelas"].includes(t))) return false;
+    if (sel.some(t=>t==="tour")) return true;
     const bodyText = norm(document.body.innerText || "");
-    if (/tour\s*[•·-]\s*villa maiorca/.test(bodyText)) return true;
-    if (/(fotos|obras|informações|tabelas)\s*[•·-]\s*villa maiorca/.test(bodyText)) return false;
+    if (/(fotos|obras|informações|tabelas)\s*[•·-]\s*villa maiorca/.test(bodyText) && !/tour\s*[•·-]\s*villa maiorca/.test(bodyText)) return false;
+    if (/tour\s*[•·-]\s*villa maiorca/.test(bodyText) || /villa maiorca\s*[•·-]\s*tour\b/.test(bodyText)) return true;
     return lastTab === "tour" && [...document.querySelectorAll("button,a")].some(e=>/compartilhar unidade/i.test(e.textContent||"") && visible(e));
   }
   function stopVideos(){ if(panel) panel.querySelectorAll("video").forEach(v=>{v.pause();v.removeAttribute("src");v.load();}); while(urls.length) URL.revokeObjectURL(urls.pop()); }
@@ -175,11 +178,13 @@
   }
   function place(dock){
     const btns=[...document.querySelectorAll("button,a")].filter(visible);
-    const anchor=btns.find(e=>/criar ayppa/i.test(e.textContent||""))||btns.find(e=>/compartilhar/i.test(e.textContent||""));
+    const cand=btns.filter(e=>/criar ayppa|compartilhar unidade/i.test(e.textContent||""));
+    const anchor=cand.sort((a,b)=>b.getBoundingClientRect().bottom-a.getBoundingClientRect().bottom)[0];
     dock.style.cssText="position:fixed!important;z-index:2147482000;display:flex!important;gap:8px;visibility:visible!important;opacity:1!important;pointer-events:auto!important;overflow:visible";
     if(anchor){const r=anchor.getBoundingClientRect();const w=dock.offsetWidth||216,h=dock.offsetHeight||52;
-      dock.style.left=Math.max(8,Math.min(r.left,innerWidth-w-8))+"px";
-      dock.style.top=Math.max(8,Math.min(r.bottom+8,innerHeight-h-8))+"px";}
+      dock.style.setProperty("left",Math.max(8,Math.min(r.left,innerWidth-w-8))+"px","important");
+      const below=r.bottom+8;
+      dock.style.setProperty("top",(below+h<=innerHeight-8?below:Math.max(8,r.top-h-8))+"px","important");}
     else{dock.style.left="16px";dock.style.top=(innerHeight-68)+"px";}
   }
   function ensure(){
@@ -226,11 +231,11 @@
 <script src="/assets/integracao-catalogo-v3.js?v=integracao-analise-v3"></script>
 
 <script>
-// VITRINE_HERO_VIDEO v11: video limpo 01-fachada-hero-6s por baixo, texto neon no vidro por cima (separado).
+// VITRINE_HERO_VIDEO v12: video limpo 01-fachada-hero-6s por baixo, texto neon no vidro por cima (separado).
 (() => {
   "use strict";
   if (window.__AYPPA_VITRINE_HERO_VIDEO_MAIORCA__) return;
-  window.__AYPPA_VITRINE_HERO_VIDEO_MAIORCA__ = "v11";
+  window.__AYPPA_VITRINE_HERO_VIDEO_MAIORCA__ = "v12"; document.documentElement.dataset.ayppaHeroVideo="v12";
   const SRC = "/assets/tour-hero-flyp/villa-maiorca/01-fachada-hero-6s.mp4.b64";
   let blobUrl = null, loading = null;
 
@@ -242,10 +247,10 @@
 .cv-hero .cv-hero-image { position:absolute; inset:0; overflow:hidden; }
 .cv-hero .cv-hero-image > video.ayppa-hero-video-maiorca {
   position:absolute; inset:0; width:100%; height:100%;
-  object-fit:cover; object-position:50% 60%; z-index:0; pointer-events:none;
+  object-fit:cover !important; object-position:50% 60% !important; z-index:1 !important; pointer-events:none !important; opacity:1 !important; visibility:visible !important;
   background:#0a1b31;
 }
-.cv-hero[data-ayppa-hero-video="maiorca"] .cv-hero-image > img { opacity:0 !important; }`;
+.cv-hero[data-ayppa-hero-video="maiorca"] .cv-hero-image > img, .cv-hero[data-living-expanded="true"][data-ayppa-hero-video="maiorca"] .cv-hero-image > img { opacity:0 !important; visibility:hidden !important; }`;
     document.head.appendChild(s);
   }
 
@@ -277,15 +282,17 @@
       video.setAttribute("muted", ""); video.setAttribute("loop", "");
       video.setAttribute("autoplay", ""); video.setAttribute("playsinline", "");
       video.setAttribute("aria-hidden", "true");
-      anchor.insertBefore(video, anchor.firstChild);
+      anchor.appendChild(video);
       loadBlob().then((url) => {
         if (!url || !video.isConnected) return;
         video.src = url;
         hero.dataset.ayppaHeroVideo = "maiorca";
         video.play().catch(() => {});
       });
-    } else if (video.paused && video.src) {
-      video.play().catch(() => {});
+    } else {
+      if (blobUrl && !video.src) video.src = blobUrl;
+      if (video.src) hero.dataset.ayppaHeroVideo = "maiorca";
+      if (video.paused && video.src) video.play().catch(() => {});
     }
   }
 
