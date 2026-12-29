@@ -226,7 +226,7 @@
 <script defer src="/assets/villa-maiorca-correcao-v1.js?v=villa-maiorca-correcao-v2"></script>
 
 <script>
-// VITRINE_HERO_VIDEO v20: conjunto de 3 HERO 6s do empreendimento em carrossel
+// VITRINE_HERO_VIDEO v21: conjunto de 3 HERO 6s do empreendimento em carrossel
 // no hero principal, video limpo por baixo, texto neon no vidro por cima.
 // Fluxo do dono: cada empreendimento tem seu conjunto de 3 (3 primeiras fotos);
 // Gandin = 6 conjuntos. Hoje so Villa Maiorca tem videos: gira os 3 dela.
@@ -234,9 +234,9 @@
 // texto do hero acompanha o empreendimento em destaque na vitrine.
 (() => {
   "use strict";
-  if (window.__AYPPA_VITRINE_HERO_VIDEO_V20__) return;
-  window.__AYPPA_VITRINE_HERO_VIDEO_V20__ = 1;
-  document.documentElement.dataset.ayppaHeroVideo = "v20";
+  if (window.__AYPPA_VITRINE_HERO_VIDEO_V21__) return;
+  window.__AYPPA_VITRINE_HERO_VIDEO_V21__ = 1;
+  document.documentElement.dataset.ayppaHeroVideo = "v21";
   const FALLBACK = [{
     nome: "Villa Maiorca", base: "/assets/tour-hero-flyp/villa-maiorca/",
     hero: [["01-fachada","Fachada"],["02-aerea","Vista aérea"],["03-orla","Vista da orla"]]
@@ -332,25 +332,39 @@
     if (expandEl) expandEl.remove();
     expandEl = null; expandVideo = null;
   }
-  function openExpand() {
+  // PADRAO DE TELA DA PLATAFORMA (dono 29/12): onde imagem/video abrir maior,
+  // usa este mesmo tamanho entre cabecalho e rodape (banner + fileira de
+  // cards, igual onde as imagens aparecem na Unidade), p/ ficar igual em
+  // varios locais. Reutilizar: AYPPA_EXPANSAO_PADRAO.abrir({src, tipo, titulo})
+  // tipo "video" (padrao) ou "imagem"; fechar() volta ao normal.
+  function openExpand(opcoes) {
     if (expandEl || !heroEl) return;
+    opcoes = opcoes || {};
     expandEl = document.createElement("section");
     expandEl.id = "ayppa-hero-expand";
     expandEl.setAttribute("role", "dialog");
     expandEl.setAttribute("aria-label", "Hero ampliado");
     expandEl.style.cssText = "position:fixed;z-index:900;overflow:hidden;border-radius:12px;background:#000;box-shadow:0 18px 50px rgba(0,0,0,.6);border:1px solid rgba(201,168,106,.7)";
-    expandEl.innerHTML =
-      '<video muted loop playsinline autoplay aria-hidden="true" style="display:block;width:100%;height:100%;object-fit:cover;object-position:50% 60%"></video>' +
+    const midia = opcoes.tipo === "imagem"
+      ? '<img alt="" style="display:block;width:100%;height:100%;object-fit:cover;object-position:50% 60%">'
+      : '<video muted loop playsinline autoplay aria-hidden="true" style="display:block;width:100%;height:100%;object-fit:cover;object-position:50% 60%"></video>';
+    expandEl.innerHTML = midia +
       '<button type="button" data-expand-close aria-label="Fechar" style="position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:999px;border:1px solid rgba(232,199,102,.85);background:rgba(10,27,49,.85);color:#fff;font-size:22px;cursor:pointer;z-index:2">×</button>';
     document.body.appendChild(expandEl);
-    expandVideo = expandEl.querySelector("video");
-    const list = playlist();
-    loadBlob(list[idx]).then((url) => {
-      if (url && expandVideo && expandVideo.isConnected) {
-        expandVideo.src = url;
-        expandVideo.play().catch(() => {});
-      }
-    });
+    expandVideo = expandEl.querySelector("video,img");
+    if (opcoes.titulo) expandEl.setAttribute("aria-label", opcoes.titulo);
+    if (opcoes.src) {
+      expandVideo.src = opcoes.src;
+      if (expandVideo.play) expandVideo.play().catch(() => {});
+    } else {
+      const list = playlist();
+      loadBlob(list[idx]).then((url) => {
+        if (url && expandVideo && expandVideo.isConnected) {
+          expandVideo.src = url;
+          if (expandVideo.play) expandVideo.play().catch(() => {});
+        }
+      });
+    }
     posExpand();
   }
   document.addEventListener("click", (e) => {
@@ -375,6 +389,14 @@
     if (e.key === "Escape" && expandEl) { e.preventDefault(); e.stopPropagation(); closeExpand(); }
   }, true);
   window.addEventListener("resize", posExpand);
+  window.AYPPA_EXPANSAO_PADRAO = {
+    abrir: function (opcoes) {
+      if (!heroEl) heroEl = document.querySelector(".cv-hero");
+      openExpand(opcoes || {});
+    },
+    fechar: closeExpand,
+    posicionar: posExpand
+  };
   const observer = new MutationObserver(() => apply());
   function start() {
     observer.observe(document.getElementById("root") || document.body, { childList: true, subtree: true });
