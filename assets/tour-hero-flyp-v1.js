@@ -93,19 +93,25 @@
     show(kind);
   }
   function ensureButtons() {
-    if (!onMaiorca() || document.querySelector("[data-ayppa-hero-btn]")) return;
-    const els=[...document.querySelectorAll("button,a,[role='button'],div,span")];
-    const card=els.find(e=>norm(e.textContent)==="ayppa° card"||norm(e.textContent)==="ayppa card");
-    if(!card||!card.parentElement) return;
-    const parent=card.parentElement;
-    parent.style.flexWrap="wrap";
+    if (!onMaiorca()) return;
+    document.querySelectorAll("[data-ayppa-hero-btn],[data-ayppa-flyp-btn]").forEach(b=>{ if(!b.closest("[data-ayppa-thf-bottom]")) b.remove(); });
+    if (document.querySelector("[data-ayppa-thf-bottom]")) return;
+    const els=[...document.querySelectorAll("button,a,[role='button']")];
+    const criar=els.find(e=>norm(e.textContent).includes("criar ayppa"));
+    const compartilhar=els.find(e=>norm(e.textContent).includes("compartilhar"));
+    const anchor=criar||compartilhar;
+    if(!anchor||!anchor.parentElement) return;
+    const row=document.createElement("span");
+    row.setAttribute("data-ayppa-thf-bottom","1");
+    row.style.cssText="display:inline-flex;gap:8px;flex-wrap:wrap;align-items:stretch";
     [["HERO","hero","data-ayppa-hero-btn"],["FLYP°","flyp","data-ayppa-flyp-btn"]].forEach(([label,kind,attr])=>{
       const b=document.createElement("button"); b.type="button"; b.textContent=label; b.setAttribute(attr,"1");
-      b.className=card.className||""; b.style.cssText=card.style?.cssText||"";
-      b.style.cursor="pointer"; b.style.color="#e8c766"; b.style.fontWeight="700";
+      b.className=anchor.className||""; b.style.cssText=anchor.style?.cssText||"";
+      b.style.cursor="pointer"; b.style.color="#e8c766"; b.style.fontWeight="700"; b.style.minWidth="92px";
       b.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();open(null,kind);});
-      card.after(b);
+      row.appendChild(b);
     });
+    anchor.after(row);
   }
   new MutationObserver(ensureButtons).observe(document.documentElement,{childList:true,subtree:true});
   setInterval(ensureButtons,800); ensureButtons();
