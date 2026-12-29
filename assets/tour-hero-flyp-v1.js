@@ -77,7 +77,7 @@
       loadVideo(video, `${BASE}${ITEMS[i][0]}-${suffix}-6s.mp4.b64`);
     });
   }
-  function open(target) {
+  function open(target, kind="hero") {
     style(); close(); originalTour = target;
     panel = document.createElement("section");
     panel.id = "ayppa-thf"; panel.className = "ayppa-thf"; panel.setAttribute("role", "dialog"); panel.setAttribute("aria-label", "Tour, HERO e FLYP do Villa Maiorca");
@@ -90,14 +90,24 @@
     document.body.appendChild(panel);
     panel.querySelector(".ayppa-thf-close").onclick = close;
     panel.querySelectorAll("[data-thf-tab]").forEach(b => b.onclick = () => show(b.dataset.thfTab));
-    show("tour");
+    show(kind);
   }
-  document.addEventListener("click", (e) => {
-    if (bypass || panel?.contains(e.target) || !onMaiorca()) return;
-    const target = e.target.closest?.("button,a,[role='button']");
-    if (!target || norm(target.textContent) !== "tour") return;
-    e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
-    open(target);
-  }, true);
+  function ensureButtons() {
+    if (!onMaiorca() || document.querySelector("[data-ayppa-hero-btn]")) return;
+    const els=[...document.querySelectorAll("button,a,[role='button'],div,span")];
+    const card=els.find(e=>norm(e.textContent)==="ayppa° card"||norm(e.textContent)==="ayppa card");
+    if(!card||!card.parentElement) return;
+    const parent=card.parentElement;
+    parent.style.flexWrap="wrap";
+    [["HERO","hero","data-ayppa-hero-btn"],["FLYP°","flyp","data-ayppa-flyp-btn"]].forEach(([label,kind,attr])=>{
+      const b=document.createElement("button"); b.type="button"; b.textContent=label; b.setAttribute(attr,"1");
+      b.className=card.className||""; b.style.cssText=card.style?.cssText||"";
+      b.style.cursor="pointer"; b.style.color="#e8c766"; b.style.fontWeight="700";
+      b.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();open(null,kind);});
+      card.after(b);
+    });
+  }
+  new MutationObserver(ensureButtons).observe(document.documentElement,{childList:true,subtree:true});
+  setInterval(ensureButtons,800); ensureButtons();
   document.addEventListener("keydown", e => { if (e.key === "Escape" && panel) close(); });
 })();
