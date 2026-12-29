@@ -36,15 +36,15 @@
   <script type="module" src="/assets/ayppa-broker-network-connection-v1.js"></script>
 
 <script>
-// HERO/FLYP inline v17: botoes so na aba Tour Villa Maiorca, embaixo junto de Compartilhar/Criar.
+// HERO/FLYP inline v18: botoes so na aba Tour Villa Maiorca, embaixo junto de Compartilhar/Criar.
 // Causa v13 nao abrir: a ficha e um <dialog> nativo showModal (bundle: sem host embutido,
 // renderiza dialog e chama showModal). A sobretela era criada no document.body, fora do
 // dialog modal: fica na camada de baixo/inert, nenhum z-index vence a top layer.
 // v14 cria a sobretela DENTRO do dialog aberto, clique por delegacao capture no document,
 // Escape fecha so a sobretela (sem fechar a ficha) e os 4 botoes dividem a fileira igual.
 (() => {
-  if (window.__AYPPA_THF_V17__) return; window.__AYPPA_THF_V17__ = 1;
-  document.documentElement.dataset.ayppaThf = "v17";
+  if (window.__AYPPA_THF_V18__) return; window.__AYPPA_THF_V18__ = 1;
+  document.documentElement.dataset.ayppaThf = "v18";
   const BASE = "/assets/tour-hero-flyp/villa-maiorca/";
   // Cada subtela acumula so a sua orientacao: novos videos entram na lista do seu tipo.
   const ITEMS = {
@@ -83,25 +83,21 @@
     body.style.gridTemplateColumns = kind==="hero"
       ? "repeat(auto-fill,minmax(min(270px,100%),1fr))"
       : "repeat(auto-fill,minmax(min(170px,42vw),200px))";
-    body.innerHTML = ITEMS[kind].map(([id,label],i) => kind==="hero"
-      ? `<figure data-card="${i}" role="button" tabindex="0" aria-label="Ver grande: ${label}" style="margin:0;cursor:pointer">
-          <div style="position:relative;border-radius:16px;overflow:hidden;background:#000;aspect-ratio:16/9">
-            <video muted loop playsinline preload="metadata" aria-label="${label}" style="display:block;width:100%;height:100%;object-fit:cover;pointer-events:none"></video>
-            <span style="position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.82);color:#fff;font-size:12px;font-weight:700;padding:2px 6px;border-radius:6px">0:06</span>
-          </div>
-          <figcaption style="padding:10px 4px 0;color:#fff;font-weight:700;font-size:15px;line-height:1.3">${label} · Villa Maiorca
-            <div style="color:#aaa;font-weight:500;font-size:13px;margin-top:2px">HERO · vídeo 6s</div>
-          </figcaption>
-        </figure>`
-      : `<figure data-card="${i}" role="button" tabindex="0" aria-label="Ver grande: ${label}" style="margin:0;cursor:pointer">
-          <div style="position:relative;border-radius:16px;overflow:hidden;background:#000;aspect-ratio:9/16">
-            <video muted loop playsinline preload="metadata" aria-label="${label}" style="display:block;width:100%;height:100%;object-fit:cover;pointer-events:none"></video>
-            <span style="position:absolute;right:8px;top:8px;background:rgba(0,0,0,.82);color:#fff;font-size:12px;font-weight:700;padding:2px 6px;border-radius:6px">0:06</span>
-            <figcaption style="position:absolute;left:0;right:0;bottom:0;padding:28px 10px 10px;color:#fff;font-weight:700;font-size:14px;line-height:1.3;background:linear-gradient(transparent,rgba(0,0,0,.85))">${label} · Villa Maiorca
-              <div style="color:#ddd;font-weight:500;font-size:12px;margin-top:2px">FLYP° · vídeo 6s</div>
-            </figcaption>
-          </div>
-        </figure>`).join("");
+    // Nomezinho na telinha, ouro escovado alto-relevo neon no vidro, igual ao
+    // VILLA MAIORCA da vitrine. Sem duracao repetida, sem barra embaixo.
+    const nomeStyle = "position:absolute;left:12px;bottom:10px;right:12px;pointer-events:none;" +
+      "font-weight:800;letter-spacing:.04em;line-height:1.15;" +
+      "background:linear-gradient(180deg,#fff3c4 0%,#f3d27a 35%,#c9a227 55%,#ffe9a8 75%,#a87f14 100%);" +
+      "-webkit-background-clip:text;background-clip:text;color:transparent;" +
+      "filter:drop-shadow(0 1px 0 rgba(60,40,0,.9)) drop-shadow(0 2px 3px rgba(0,0,0,.75)) drop-shadow(0 0 8px rgba(232,199,102,.45))";
+    body.innerHTML = ITEMS[kind].map(([id,label],i) =>
+      `<figure data-card="${i}" role="button" tabindex="0" aria-label="Ver grande: ${label}" style="margin:0;cursor:pointer">
+        <div style="position:relative;border-radius:16px;overflow:hidden;background:#000;aspect-ratio:${kind==="hero"?"16/9":"9/16"}">
+          <video muted loop playsinline preload="metadata" aria-label="${label}" style="display:block;width:100%;height:100%;object-fit:cover;pointer-events:none"></video>
+          <div style="position:absolute;left:0;right:0;bottom:0;height:45%;pointer-events:none;background:linear-gradient(transparent,rgba(0,0,0,.55))"></div>
+          <figcaption style="${nomeStyle};font-size:${kind==="hero"?"19px":"16px"}">${label}</figcaption>
+        </div>
+      </figure>`).join("");
     body.querySelectorAll("video").forEach((video,i)=>{
       loadVideo(video, BASE + ITEMS[kind][i][0] + "-" + kind + "-6s.mp4.b64");
     });
@@ -115,7 +111,7 @@
       `<div style="display:flex;flex-direction:column;align-items:center;gap:12px;width:100%">
         <div style="display:flex;align-items:center;gap:12px;width:100%;max-width:${kind==="hero"?"1100px":"480px"}">
           <button type="button" data-back style="border:1px solid rgba(232,199,102,.85);background:#0a1b31;color:#fff;border-radius:999px;padding:9px 18px;font:inherit;font-weight:700;cursor:pointer">← Voltar</button>
-          <div style="color:#f5e7bd;font-weight:700">${label} · 6s</div>
+          <div style="color:#f5e7bd;font-weight:700">${label}</div>
         </div>
         <video data-large muted loop playsinline controls preload="auto" aria-label="${label}" style="display:block;background:#000;object-fit:cover;border:1px solid rgba(232,199,102,.55);border-radius:18px;${kind==="hero"?"width:min(1100px,100%);aspect-ratio:16/9":"height:min(74dvh,760px);aspect-ratio:9/16;max-width:100%"}"></video>
       </div>`;
