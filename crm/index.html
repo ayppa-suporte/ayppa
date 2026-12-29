@@ -36,9 +36,9 @@
   <script type="module" src="/assets/ayppa-broker-network-connection-v1.js"></script>
 
 <script>
-// HERO/FLYP inline v9: botoes so na aba Tour Villa Maiorca, embaixo.
+// HERO/FLYP inline v10: botoes so na aba Tour Villa Maiorca, embaixo.
 (() => {
-  if (window.__AYPPA_THF_V9__) return; window.__AYPPA_THF_V9__ = 1;
+  if (window.__AYPPA_THF_V10__) return; window.__AYPPA_THF_V10__ = 1;
   const BASE = "/assets/tour-hero-flyp/villa-maiorca/";
   const ITEMS = [["01-fachada","Fachada"],["02-aerea","Vista aérea"],["03-orla","Vista da orla"]];
   let panel = null; const urls = [];
@@ -49,13 +49,15 @@
     const label = norm(t && t.textContent);
     if (["fotos","tour","obras","informações","tabelas"].includes(label)) lastTab = label;
   }, true);
+  const visible = e => { if(!e) return false; const r=e.getBoundingClientRect(); const s=getComputedStyle(e);
+    return r.width>0 && r.height>0 && r.bottom>0 && r.right>0 && r.top<innerHeight && r.left<innerWidth && s.display!=="none" && s.visibility!=="hidden" && Number(s.opacity||1)>0; };
   function tourOpen() {
     let p = location.pathname || "";
     try { p = decodeURIComponent(p); } catch(_){}
-    if (!/villa[- ]maiorca/i.test(p)) return false;
-    const txt = document.body ? document.body.innerText || "" : "";
-    if (/Tour\s*[•·-]\s*Villa Maiorca/i.test(txt)) return true;
-    return lastTab === "tour";
+    if (!/villa[- ]maiorca/i.test(p) || !document.body) return false;
+    const head=[...document.querySelectorAll("h1,h2,h3,div,span,p")].find(e=>/^Tour\s*[•·-]\s*Villa Maiorca$/i.test(norm(e.textContent)) && visible(e));
+    if (head) return true;
+    return lastTab === "tour" && [...document.querySelectorAll("button,a")].some(e=>/compartilhar unidade/i.test(e.textContent||"") && visible(e));
   }
   function stopVideos(){ if(panel) panel.querySelectorAll("video").forEach(v=>{v.pause();v.removeAttribute("src");v.load();}); while(urls.length) URL.revokeObjectURL(urls.pop()); }
   function close(){ stopVideos(); if(panel) panel.remove(); panel = null; }
@@ -96,10 +98,13 @@
     show(kind);
   }
   function place(dock){
-    const anchor=[...document.querySelectorAll("button,a")].find(e=>/criar ayppa/i.test(e.textContent||""))||[...document.querySelectorAll("button,a")].find(e=>/compartilhar/i.test(e.textContent||""));
-    dock.style.cssText="position:fixed;z-index:2147482000;display:flex;gap:8px;visibility:visible;opacity:1;pointer-events:auto;overflow:visible";
-    if(anchor){const r=anchor.getBoundingClientRect();let left=Math.min(r.right+8,innerWidth-224);let top=Math.max(8,Math.min(r.top,innerHeight-64));dock.style.left=Math.max(8,left)+"px";dock.style.top=top+"px";}
-    else{dock.style.right="16px";dock.style.bottom="16px";}
+    const btns=[...document.querySelectorAll("button,a")].filter(visible);
+    const anchor=btns.find(e=>/criar ayppa/i.test(e.textContent||""))||btns.find(e=>/compartilhar/i.test(e.textContent||""));
+    dock.style.cssText="position:fixed;z-index:2147482000;display:flex;gap:8px;visibility:visible!important;opacity:1!important;pointer-events:auto;overflow:visible";
+    if(anchor){const r=anchor.getBoundingClientRect();const w=dock.offsetWidth||216,h=dock.offsetHeight||52;
+      dock.style.left=Math.max(8,Math.min(r.left,innerWidth-w-8))+"px";
+      dock.style.top=Math.max(8,Math.min(r.bottom+8,innerHeight-h-8))+"px";}
+    else{dock.style.left="16px";dock.style.top=(innerHeight-68)+"px";}
   }
   function ensure(){
     let dock = document.getElementById("ayppa-thf-dock");
