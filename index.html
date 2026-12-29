@@ -111,9 +111,53 @@
     <script defer src="/assets/villa-maiorca-correcao-v1.js?v=villa-maiorca-correcao-v2"></script>
     
 <script>
-// HERO/FLYP inline v10: botoes so na aba Tour Villa Maiorca, embaixo.
+// VITRINE HERO VIDEO v11: video limpo Maiorca por baixo, texto neon separado por cima.
 (() => {
-  if (window.__AYPPA_THF_V10__) return; window.__AYPPA_THF_V10__ = 1;
+  if (window.__AYPPA_VITRINE_V11__) return; window.__AYPPA_VITRINE_V11__ = 1;
+  const SRC = "/assets/tour-hero-flyp/villa-maiorca/01-fachada-hero-6s.mp4.b64";
+  let blobUrl = null, loading = null;
+  function loadBlob(){
+    if (blobUrl) return Promise.resolve(blobUrl);
+    if (!loading) loading = fetch(SRC).then(async r => {
+      if (!r.ok) throw 0;
+      const bin = atob((await r.text()).trim());
+      const bytes = new Uint8Array(bin.length);
+      for (let i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
+      blobUrl = URL.createObjectURL(new Blob([bytes],{type:"video/mp4"}));
+      return blobUrl;
+    }).catch(()=>{ loading=null; return null; });
+    return loading;
+  }
+  function apply(){
+    if (!/^\/crm\/?$/.test(location.pathname)) return;
+    const hero = document.querySelector(".cv-hero");
+    const anchor = hero && hero.querySelector(".cv-hero-image");
+    if (!hero || !anchor) return;
+    let video = anchor.querySelector("video.ayppa-hero-video-maiorca");
+    if (!video) {
+      video = document.createElement("video");
+      video.className = "ayppa-hero-video-maiorca";
+      video.muted = true; video.loop = true; video.autoplay = true; video.playsInline = true;
+      video.setAttribute("muted",""); video.setAttribute("loop",""); video.setAttribute("autoplay",""); video.setAttribute("playsinline","");
+      video.style.cssText = "position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 60%;z-index:0;pointer-events:none;background:#0a1b31";
+      anchor.style.position = anchor.style.position || "relative";
+      anchor.insertBefore(video, anchor.firstChild);
+      loadBlob().then(url => {
+        if (!url || !video.isConnected) return;
+        video.src = url;
+        const img = anchor.querySelector("img"); if (img) img.style.opacity = "0";
+        video.play().catch(()=>{});
+      });
+    } else if (video.paused && video.src) video.play().catch(()=>{});
+  }
+  new MutationObserver(apply).observe(document.documentElement,{childList:true,subtree:true});
+  setInterval(apply,500); apply();
+})();
+</script>
+<script>
+// HERO/FLYP inline v11: botoes so na aba Tour Villa Maiorca, embaixo.
+(() => {
+  if (window.__AYPPA_THF_V11__) return; window.__AYPPA_THF_V11__ = 1;
   const BASE = "/assets/tour-hero-flyp/villa-maiorca/";
   const ITEMS = [["01-fachada","Fachada"],["02-aerea","Vista aérea"],["03-orla","Vista da orla"]];
   let panel = null; const urls = [];
@@ -130,7 +174,7 @@
     let p = location.pathname || "";
     try { p = decodeURIComponent(p); } catch(_){}
     if (!/villa[- ]maiorca/i.test(p) || !document.body) return false;
-    const head=[...document.querySelectorAll("h1,h2,h3,div,span,p")].find(e=>/^Tour\s*[•·-]\s*Villa Maiorca$/i.test(norm(e.textContent)) && visible(e));
+    const head=[...document.querySelectorAll("h1,h2,h3,div,span,p")].find(e=>/^tour\s*[•·-]\s*villa maiorca$/i.test(norm(e.textContent)) && visible(e));
     if (head) return true;
     return lastTab === "tour" && [...document.querySelectorAll("button,a")].some(e=>/compartilhar unidade/i.test(e.textContent||"") && visible(e));
   }
