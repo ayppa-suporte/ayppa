@@ -226,7 +226,7 @@
 <script defer src="/assets/villa-maiorca-correcao-v1.js?v=villa-maiorca-correcao-v2"></script>
 
 <script>
-// VITRINE_HERO_VIDEO v21: conjunto de 3 HERO 6s do empreendimento em carrossel
+// VITRINE_HERO_VIDEO v22: conjunto de 3 HERO 6s do empreendimento em carrossel
 // no hero principal, video limpo por baixo, texto neon no vidro por cima.
 // Fluxo do dono: cada empreendimento tem seu conjunto de 3 (3 primeiras fotos);
 // Gandin = 6 conjuntos. Hoje so Villa Maiorca tem videos: gira os 3 dela.
@@ -236,7 +236,7 @@
   "use strict";
   if (window.__AYPPA_VITRINE_HERO_VIDEO_V21__) return;
   window.__AYPPA_VITRINE_HERO_VIDEO_V21__ = 1;
-  document.documentElement.dataset.ayppaHeroVideo = "v21";
+  document.documentElement.dataset.ayppaHeroVideo = "v22";
   const FALLBACK = [{
     nome: "Villa Maiorca", base: "/assets/tour-hero-flyp/villa-maiorca/",
     hero: [["01-fachada","Fachada"],["02-aerea","Vista aérea"],["03-orla","Vista da orla"]]
@@ -259,7 +259,8 @@
     s.id = "ayppa-vitrine-hero-video-style";
     s.textContent = `
 .cv-hero { cursor:zoom-in; }
-.cv-hero > video.ayppa-hero-video-maiorca { position:absolute !important; inset:0 !important; width:100% !important; height:100% !important; object-fit:cover !important; object-position:50% 60% !important; z-index:2 !important; pointer-events:none !important; opacity:1 !important; visibility:visible !important; background:#0a1b31; }
+.cv-hero > video.ayppa-hero-video-maiorca { position:absolute !important; inset:0 !important; width:100% !important; height:100% !important; object-fit:cover !important; object-position:50% 60% !important; z-index:2 !important; pointer-events:none !important; opacity:0 !important; visibility:hidden !important; background:transparent; }
+.cv-hero[data-ayppa-hero-video="maiorca"] > video.ayppa-hero-video-maiorca { opacity:1 !important; visibility:visible !important; }
 .cv-hero[data-ayppa-hero-video="maiorca"] .cv-hero-image > img { opacity:0 !important; visibility:hidden !important; }
 .cv-hero[data-ayppa-hero-video="maiorca"] .living-copy, .cv-hero[data-ayppa-hero-video="maiorca"] .cv-hero-controls, .cv-hero[data-ayppa-hero-video="maiorca"] .cv-hero-footnote, .cv-hero[data-ayppa-hero-video="maiorca"] .cv-eyebrow, .cv-hero[data-ayppa-hero-video="maiorca"] .cv-hero-copy { z-index:6 !important; }`;
     document.head.appendChild(s);
@@ -275,16 +276,22 @@
       return cache[src];
     }).catch(() => null);
   }
+  let lastTry = 0;
   function playIndex(i) {
     const list = playlist();
     idx = ((i % list.length) + list.length) % list.length;
-    if (videoEl) videoEl.dataset.ayppaSrc = list[idx];
-    loadBlob(list[idx]).then((url) => {
-      if (!url || !videoEl || !videoEl.isConnected) return;
-      if (videoEl.dataset.ayppaSrc !== list[idx]) {
-        videoEl.dataset.ayppaSrc = list[idx];
-        videoEl.src = url;
-      }
+    const alvo = list[idx];
+    if (!videoEl) return;
+    // v22: dataset marca o pedido; o src entra quando o blob chega
+    // (antes o dataset era gravado e o src nunca era setado: fundo azul).
+    if (videoEl.dataset.ayppaSrc === alvo && !videoEl.src && Date.now() - lastTry < 4000) return;
+    lastTry = Date.now();
+    videoEl.dataset.ayppaSrc = alvo;
+    loadBlob(alvo).then((url) => {
+      if (!videoEl || !videoEl.isConnected) return;
+      if (videoEl.dataset.ayppaSrc !== alvo) return;
+      if (!url) { delete videoEl.dataset.ayppaSrc; return; }
+      if (videoEl.src !== url) videoEl.src = url;
       if (!document.hidden) videoEl.play().catch(() => {});
       // Pre-carrega o proximo do conjunto.
       loadBlob(list[(idx + 1) % list.length]);
@@ -310,7 +317,7 @@
       hero.appendChild(video);
     }
     videoEl = video; heroEl = hero;
-    if (!video.dataset.ayppaSrc) playIndex(0);
+    if (!video.dataset.ayppaSrc || !video.src) playIndex(idx);
     else if (video.paused && !document.hidden && video.readyState > 2) video.play().catch(() => {});
   }
   // Expansao contida (ideia do dono): clicar no hero aumenta numa sobretela
@@ -321,11 +328,24 @@
     if (!expandEl || !heroEl) return;
     const h = heroEl.getBoundingClientRect();
     const cards = document.querySelector(".cv-discovery");
-    const bottom = cards ? cards.getBoundingClientRect().bottom : h.bottom;
+    const header = document.querySelector(".cv-site-header");
+    const footer = document.querySelector(".crm-footer");
+    const vh = window.innerHeight || document.documentElement.clientHeight;
+    // Padrao de tela: entre cabecalho e rodape. No retrato os cards
+    // empilham e o fim deles fica abaixo da dobra; limita ao rodape
+    // visivel ou ao fim da janela, nunca tela inteira.
+    let top = h.top;
+    if (header) top = Math.max(top, header.getBoundingClientRect().bottom);
+    let bottom = cards ? cards.getBoundingClientRect().bottom : h.bottom;
+    if (footer) {
+      const ft = footer.getBoundingClientRect().top;
+      if (ft > top) bottom = Math.min(bottom, ft);
+    }
+    bottom = Math.min(bottom, vh);
     expandEl.style.left = h.left + "px";
     expandEl.style.width = h.width + "px";
-    expandEl.style.top = h.top + "px";
-    expandEl.style.height = Math.max(h.height, bottom - h.top) + "px";
+    expandEl.style.top = top + "px";
+    expandEl.style.height = Math.max(0, bottom - top) + "px";
   }
   function closeExpand() {
     if (expandVideo) { try { expandVideo.pause(); } catch (_) {} }
@@ -377,6 +397,15 @@
     if (!/^\/crm\/?$/.test(location.pathname)) return;
     const hero = t.closest(".cv-hero");
     if (!hero) return;
+    // v22: o hitbox do living-hero cobria o banner e abria o popover
+    // tela cheia dele; intercepta p/ abrir a expansao contida padrao.
+    // Se o living ja estiver expandido, deixa o clique dele (pausa).
+    if (t.closest(".living-expand-hitbox") && hero.dataset.livingExpanded !== "true") {
+      e.preventDefault(); e.stopPropagation();
+      heroEl = hero;
+      openExpand();
+      return;
+    }
     // Botoes/controles/links do banner nao disparam a expansao.
     if (t.closest("button,input,select,textarea,[role='button'],.cv-hero-controls,.cv-entry-actions")) return;
     const link = t.closest("a");
@@ -389,6 +418,7 @@
     if (e.key === "Escape" && expandEl) { e.preventDefault(); e.stopPropagation(); closeExpand(); }
   }, true);
   window.addEventListener("resize", posExpand);
+  window.addEventListener("scroll", posExpand, { passive: true });
   window.AYPPA_EXPANSAO_PADRAO = {
     abrir: function (opcoes) {
       if (!heroEl) heroEl = document.querySelector(".cv-hero");
