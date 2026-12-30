@@ -987,5 +987,18 @@
 .gbv-floating-panel:has(.gbv-information-topics){outline:none!important}
 </style>
 <script>document.documentElement.dataset.ayppaInfo="v38";</script>
+<style id="ayppa-info-v39">
+/* INFORMACOES v39 (dono 29/12 23:45 -03): melhorar cards pequenos —
+   imagem dentro de cada card aparecendo de verdade (hoje so faixinha no
+   topo) e informacoes legiveis na tela do card. Mantem v38: fio grande
+   externo removido, bordas dos cards pequenos e textos intactos.
+   Causa conhecida no bundle: .gbv-information-topic-photo height:92px
+   sem flex:none dentro do button flex-coluna encolhia p/ faixa.
+   Correcao SO na foto + texto abaixo: */
+.gbv-information-topics .gbv-information-topic .gbv-information-topic-photo{display:block!important;height:110px!important;min-height:110px!important;flex:0 0 110px!important;width:100%!important;overflow:hidden!important;filter:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.gbv-information-topics .gbv-information-topic .gbv-information-topic-photo img{display:block!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:center!important;filter:none!important;opacity:1!important;transform:none!important}
+.gbv-information-topics .gbv-information-topic strong,.gbv-information-topics .gbv-information-topic small{display:block!important;filter:none!important;opacity:1!important}
+</style>
+<script>document.documentElement.dataset.ayppaInfo="v39";</script>
 </body>
 </html>
