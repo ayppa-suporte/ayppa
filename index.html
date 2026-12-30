@@ -1207,5 +1207,11 @@
 .gbv-catalog-reader-frame{overflow:auto!important;overscroll-behavior:contain!important}
 </style>
 <script>document.documentElement.dataset.ayppaInfo="v47";</script>
+<script>
+(function(){var OLD="c5743a919f7b9a280ccbaf751a24a503abdb122f778a673cf48e1ba9bf6374d4_93a65ba7.pdf",NEW="/catalogo/villa-maiorca.html";
+function fix(){document.querySelectorAll("iframe,a,object,embed").forEach(function(el){["src","href","data"].forEach(function(a){var v=el.getAttribute&&el.getAttribute(a);if(v&&v.indexOf(OLD)>-1&&v!==NEW)el.setAttribute(a,NEW);});});}
+fix();new MutationObserver(fix).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:["src","href","data"]});
+document.documentElement.dataset.ayppaInfo="v48";})();
+</script>
 </body>
 </html>
