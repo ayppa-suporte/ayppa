@@ -44,7 +44,7 @@
 // Escape fecha so a sobretela (sem fechar a ficha) e os 4 botoes dividem a fileira igual.
 (() => {
   if (window.__AYPPA_THF_V36__) return; window.__AYPPA_THF_V36__ = 1;
-  document.documentElement.dataset.ayppaThf = "v43";
+  document.documentElement.dataset.ayppaThf = "v49";
   // Registro por empreendimento (fluxo do dono): as 3 primeiras fotos de cada
   // empreendimento viram conjunto de 3 HERO 6s (carrossel do hero principal) +
   // FLYP verticais da mesma geracao, guardados nas subtelas do proprio
@@ -108,11 +108,12 @@
     const body = panel.querySelector(".thf-body");
     const extra = panel.querySelector("[data-thf-head-extra]"); if(extra) extra.innerHTML = "";
     const mainEl2 = panel.querySelector(".thf-main"); if(mainEl2){ mainEl2.style.width=""; mainEl2.style.height=""; }
-    body.style.overflow = "auto";
-    // FLYP lista: os 3 verticais lado a lado na horizontal, sem rolar p/ ver o 3o.
-    // So a lista; vista grande FLYP aprovada intacta (showLarge nao muda).
-    if(kind==="flyp" && mainEl2) mainEl2.style.width = "min(1080px,100%)";
-    body.style.width = kind==="flyp" ? "min(1020px,100%)" : "100%";
+    body.style.overflow = kind==="flyp" ? "hidden" : "auto";
+    // FLYP lista: os 3 verticais lado a lado, um pouco menores e dimensionados
+    // pela altura real da janela (Chromebook com barra do navegador), p/ os 3
+    // caberem visiveis sem rolar. So a lista; vista grande aprovada intacta.
+    if(kind==="flyp" && mainEl2) mainEl2.style.width = "min(940px,100%)";
+    body.style.width = kind==="flyp" ? "min(880px,100%,calc((100dvh - 205px)*27/16 + 98px))" : "100%";
     body.style.alignContent = kind==="flyp" ? "center" : "";
     body.style.gridTemplateColumns = kind==="hero"
       ? "repeat(auto-fill,minmax(min(270px,100%),1fr))"
