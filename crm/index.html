@@ -1056,5 +1056,59 @@
 .gbv-information-topics .gbv-information-topic .gbv-catalog-symbol{height:100%!important;font-size:30px!important}
 </style>
 <script>document.documentElement.dataset.ayppaInfo="v46";</script>
+<style id="ayppa-info-v47">
+/* INFORMACOES v47 (dono 30/12 01:27 -03): diminuir o card da subtela
+   aberta (imagem + painel branco) p/ caber dentro do card maior e
+   aparecer inteiro, sem cortar embaixo em 1366x768. Causa: foto do
+   reader height:min(828px,100dvh-96px)=672px + cabecalho estourava.
+   Agora layout com altura limitada a tela, foto 100% do layout,
+   painel branco rola so dentro dele se o texto for longo. Branco/
+   ouro/azul v45, titulo padrao e imagem esquerda mantidos. Vale os
+   5 detalhes. Mini cards v46/HERO/FLYP/banner intactos. */
+.gbv-floating-content:has(.gbv-information-reader__layout){
+  overflow:hidden!important;min-height:0!important;max-height:100%!important;box-sizing:border-box!important}
+.gbv-information-reader:not(.gbv-dialog){
+  display:flex!important;flex-direction:column!important;
+  height:100%!important;max-height:100%!important;min-height:0!important;box-sizing:border-box!important}
+.gbv-information-reader__layout{
+  flex:1 1 auto!important;min-height:0!important;
+  height:min(540px,calc(100dvh - 228px))!important;
+  max-height:min(540px,calc(100dvh - 228px))!important;
+  overflow:hidden!important;align-items:stretch!important;
+  box-sizing:border-box!important;padding-bottom:0!important}
+.gbv-information-reader__visual{
+  min-height:0!important;height:100%!important;overflow:hidden!important}
+.gbv-information-reader__photo{
+  position:relative!important;top:auto!important;
+  height:100%!important;min-height:0!important;max-height:100%!important}
+.gbv-information-reader__photo>img{
+  width:100%!important;height:100%!important;object-fit:cover!important;object-position:center!important}
+.gbv-information-reader__content{
+  height:100%!important;max-height:100%!important;min-height:0!important;
+  overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain!important;
+  padding:18px 22px 20px!important;font-size:14.5px!important;line-height:1.45!important;
+  box-sizing:border-box!important}
+.gbv-information-reader__content h3{font-size:clamp(22px,2.4vw,30px)!important;margin-bottom:8px!important}
+.gbv-information-reader__metrics{gap:9px!important;margin-bottom:16px!important}
+.gbv-information-reader__metric{padding:10px 11px!important}
+.gbv-information-reader__metric dd{font-size:20px!important}
+.gbv-information-reader.gbv-dialog.ayppa-dialog{
+  height:min(720px,calc(100dvh - 24px))!important;max-height:calc(100dvh - 24px)!important}
+.gbv-information-reader.gbv-dialog.ayppa-dialog>.ayppa-dialog-body{
+  overflow:hidden!important;padding-bottom:0!important;min-height:0!important}
+.gbv-information-reader.gbv-dialog.ayppa-dialog .gbv-information-reader__layout{
+  height:100%!important;max-height:100%!important}
+/* Catalogo (1o mini card, longo): abre na subtela cabendo na tela e
+   rola SO dentro dela (frame do catalogo), p/ leitura/ver catalogo. */
+.gbv-catalog-reader-dialog.ayppa-dialog{
+  height:100dvh!important;max-height:100dvh!important;overflow:hidden!important;box-sizing:border-box!important}
+.gbv-catalog-reader-dialog.ayppa-dialog>.ayppa-dialog-body{
+  height:calc(100dvh - 52px)!important;max-height:calc(100dvh - 52px)!important;min-height:0!important;
+  overflow:hidden!important;padding:0!important;box-sizing:border-box!important}
+.gbv-catalog-reader-surface,.gbv-catalog-reader-frame{
+  height:100%!important;max-height:100%!important;min-height:0!important;box-sizing:border-box!important}
+.gbv-catalog-reader-frame{overflow:auto!important;overscroll-behavior:contain!important}
+</style>
+<script>document.documentElement.dataset.ayppaInfo="v47";</script>
 </body>
 </html>
