@@ -1116,5 +1116,49 @@ function fix(){document.querySelectorAll("iframe,a,object,embed").forEach(functi
 fix();new MutationObserver(fix).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:["src","href","data"]});
 document.documentElement.dataset.ayppaInfo="v48";})();
 </script>
+<style id="ayppa-header-v50">
+/* CABECALHO v50 (dono 30/12 06:59-07:02 -03): tirar a pelicula/faixa
+   azul do topo da ficha Villa Maiorca (Empreendimento+Unidades e Tour),
+   letras so no couro limpo padrao; e risco do cabecalho/rodape cinza
+   igual nos dois, na plataforma toda onde ja tem risco. Causa conferida
+   no bundle index-DV3TIO65.css: backdrop da skin Maiorca com base azul
+   #0a1931 sob o couro e regra generica .ayppa-dialog com couro
+   center/cover (gradiente azul liso) vencendo o topo transparente;
+   risco .cv-site-header border-bottom #c9a86a88 e .crm-footer
+   border-top #c9a86a44. Correcao: ficha/backdrop no couro padrao das
+   outras telas (base #0a0c10 + veu preto #0a0c1099 + leather-navy-fine
+   920px), topo/breadcrumb transparentes sem sombra/filtro; risco so
+   troca a COR p/ cinza (border-*-color, sem largura/estilo: onde nao
+   tem risco, nao nasce risco novo). Foto/abas/botoes/HERO/FLYP/
+   Informacoes intactos (reader de Informacoes fora do risco). */
+.gbv-maiorca-unit-skin.gbv-curation-dialog.ayppa-dialog{
+  background-color:#0a0c10!important;
+  background-image:linear-gradient(#0a0c1099,#0a0c1099),url(/assets/leather-navy-fine.webp)!important;
+  background-size:auto,920px 920px!important;
+  background-position:center,left top!important;
+  background-repeat:repeat!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.gbv-maiorca-unit-skin.ayppa-dialog::backdrop{
+  background-color:#0a0c10!important;
+  background-image:linear-gradient(#0a0c1099,#0a0c1099),url(/assets/leather-navy-fine.webp)!important;
+  background-size:auto,920px 920px!important;
+  background-position:center,left top!important;
+  background-repeat:repeat!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.gbv-curation-dialog.ayppa-dialog>.ayppa-dialog-topbar,
+.gbv-curation-dialog .cv-site-header,
+.gbv-curation-dialog.ayppa-dialog>header{
+  background:transparent!important;box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.cv-site-header,.super-app-header,.ayppa-dialog-topbar,
+.ayppa-dialog:not(.gbv-information-reader):not(.gbv-catalog-reader-dialog)>header,
+.ayppa-dialog.ayppa-mago-leque-dialog>header{
+  border-bottom-color:rgba(189,181,168,.55)!important}
+.crm-footer,.crm-store-footer,.super-bottom-nav,.curadoria-footer,
+.dt-footer,.ecm-footer,.gep-footer,.gh-footer,.ayppa-dialog-footer,
+.ayppa-clock-standard-v1 footer{
+  border-top-color:rgba(189,181,168,.55)!important}
+</style>
+<script>document.documentElement.dataset.ayppaHeader="v50";</script>
 </body>
 </html>
