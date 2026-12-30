@@ -273,7 +273,16 @@
         '<button type="button" class="ayppa-hero-pause" aria-label="Pausar video">\u275A\u275A</button>';
       heroEl.appendChild(bars);
     }
-    [...bars.querySelectorAll("i")].forEach((b, i) => b.classList.toggle("on", i === idx));
+    // Tracinhos = progresso dos 6s de cada video: anteriores cheios,
+    // o atual enche conforme passa, proximos vazios; troca reseta.
+    const prog = videoEl && isFinite(videoEl.currentTime)
+      ? Math.max(0, Math.min(1, videoEl.currentTime / 6)) : 0;
+    const fill = (b, i) => {
+      const f = i < idx ? 100 : i === idx ? Math.round(prog * 100) : 0;
+      b.style.background = "linear-gradient(90deg,#e8c766 " + f + "%,rgba(255,255,255,.35) " + f + "%)";
+      b.classList.toggle("on", i === idx);
+    };
+    [...bars.querySelectorAll("i")].forEach(fill);
     const btn = bars.querySelector(".ayppa-hero-pause");
     if (btn) {
       btn.textContent = pausado ? "\u25B6" : "\u275A\u275A";
@@ -281,7 +290,9 @@
     }
     if (expandEl) {
       const dots = expandEl.querySelectorAll(".ayppa-expand-dots i");
-      dots.forEach((b, i) => b.classList.toggle("on", i === idx));
+      dots.forEach(fill);
+      const pbtn = expandEl.querySelector("[data-expand-pause]");
+      if (pbtn) pbtn.textContent = pausado ? "\u25B6" : "\u275A\u275A";
     }
   }
   function togglePause() {
@@ -588,7 +599,7 @@
   const observer = new MutationObserver(() => apply());
   function start() {
     observer.observe(document.getElementById("root") || document.body, { childList: true, subtree: true });
-    apply(); setInterval(apply, 500); setInterval(syncBars, 250);
+    apply(); setInterval(apply, 500); setInterval(syncBars, 100);
   }
   if (document.readyState === "loading") addEventListener("DOMContentLoaded", start, { once: true });
   else start();
