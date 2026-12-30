@@ -323,7 +323,7 @@
 <script src="/assets/integracao-catalogo-v3.js?v=integracao-analise-v3"></script>
 
 <script>
-// VITRINE_HERO_VIDEO v26: conjunto de 3 HERO 6s do empreendimento em carrossel
+// VITRINE_HERO_VIDEO v27: conjunto de 3 HERO 6s do empreendimento em carrossel
 // no hero principal, video limpo por baixo, texto neon no vidro por cima.
 // Fluxo do dono: cada empreendimento tem seu conjunto de 3 (3 primeiras fotos);
 // Gandin = 6 conjuntos. Hoje so Villa Maiorca tem videos: gira os 3 dela.
@@ -333,7 +333,7 @@
   "use strict";
   if (window.__AYPPA_VITRINE_HERO_VIDEO_V23__) return;
   window.__AYPPA_VITRINE_HERO_VIDEO_V23__ = 1;
-  document.documentElement.dataset.ayppaHeroVideo = "v26";
+  document.documentElement.dataset.ayppaHeroVideo = "v27";
   const FALLBACK = [{
     nome: "Villa Maiorca", base: "/assets/tour-hero-flyp/villa-maiorca/",
     hero: [["01-fachada","Fachada"],["02-aerea","Vista aérea"],["03-orla","Vista da orla"]]
@@ -448,12 +448,26 @@
    tambem e .cv-hero), so maior proporcional; mesmos botoes embaixo. */
 #ayppa-hero-expand { cursor:default; }
 #ayppa-hero-expand .ayppa-expand-dots { position:absolute; top:18px; left:clamp(24px,4vw,64px); z-index:4; margin:0; }
-#ayppa-hero-expand .living-copy { top:64px !important; bottom:118px !important; z-index:3; pointer-events:none; }
-#ayppa-hero-expand .living-heading { font-size:clamp(40px,4.6vw,66px) !important; }
-#ayppa-hero-expand .living-description { display:block !important; font-size:clamp(15px,1.5vw,20px) !important; }
-#ayppa-hero-expand .living-property dd { font-size:clamp(17px,1.8vw,24px) !important; }
-#ayppa-hero-expand .living-property dt { font-size:11px !important; }
-#ayppa-hero-expand .ayppa-expand-actions { position:absolute; left:0; right:0; bottom:22px; z-index:4; display:flex; flex-wrap:wrap; align-items:center; gap:12px; padding-inline:clamp(24px,4vw,64px); pointer-events:auto; }
+/* v27 (print dono 21:55): copy clonada cabia mal na altura - titulo
+   cortado, botoes sobre a linha da unidade. Copy comeca abaixo dos
+   tracinhos, termina acima dos botoes, fontes proporcionais a altura
+   e fitExpandCopy() escala p/ caber inteira sem sobreposicao. */
+#ayppa-hero-expand .ayppa-expand-dots { top:16px !important; z-index:5 !important; }
+#ayppa-hero-expand .living-copy { top:52px !important; bottom:84px !important; z-index:3; pointer-events:none; display:flex !important; flex-direction:column !important; justify-content:flex-start !important; gap:2px !important; overflow:visible !important; transform-origin:top left; }
+#ayppa-hero-expand .living-heading { font-size:clamp(28px,5.4vh,46px) !important; line-height:1.05 !important; margin:0 !important; }
+#ayppa-hero-expand .living-emphasis, #ayppa-hero-expand .living-tagline { font-size:clamp(17px,3.4vh,28px) !important; line-height:1.15 !important; }
+#ayppa-hero-expand .living-description { display:block !important; font-size:clamp(13px,2.1vh,17px) !important; line-height:1.3 !important; }
+#ayppa-hero-expand .living-property { gap:1px !important; margin-top:2px !important; }
+#ayppa-hero-expand .living-property dd { font-size:clamp(14px,2.4vh,19px) !important; line-height:1.25 !important; margin:0 !important; }
+#ayppa-hero-expand .living-property dt { font-size:10px !important; line-height:1.2 !important; }
+#ayppa-hero-expand .ayppa-expand-actions { position:absolute; left:0; right:0; bottom:16px; z-index:4; display:flex; flex-wrap:nowrap; align-items:center; gap:10px; max-height:52px; overflow:hidden; padding-inline:clamp(24px,4vw,64px); pointer-events:auto; }
+#ayppa-hero-expand .ayppa-expand-actions a, #ayppa-hero-expand .ayppa-expand-actions button { white-space:nowrap; }
+/* v27 dono 21:57: sem pelicula azul escura na expansao - neon
+   projetado no vidro limpo por cima do video, sem escurecer. */
+#ayppa-hero-expand::before, #ayppa-hero-expand::after { content:none !important; background:none !important; }
+#ayppa-hero-expand .living-copy, #ayppa-hero-expand .ayppa-expand-info { background:transparent !important; backdrop-filter:none !important; -webkit-backdrop-filter:none !important; }
+#ayppa-hero-expand .living-copy::before, #ayppa-hero-expand .living-copy::after { content:none !important; background:none !important; }
+#ayppa-hero-expand > video, #ayppa-hero-expand > img { filter:none !important; opacity:1 !important; }
 #ayppa-hero-expand .ayppa-expand-actions .cv-entry-actions { display:contents; }
 #ayppa-hero-expand .ayppa-expand-actions a, #ayppa-hero-expand .ayppa-expand-actions button { cursor:pointer; }
 /* Dono 29/12: letreiros um em cima do outro, fileiradinho, neon no
@@ -582,6 +596,22 @@
     st.setProperty("max-height", Math.max(0, vh - top - 8) + "px", "important");
     expandEl.dataset.ayppaExpandTop = String(Math.round(top));
     expandEl.dataset.ayppaExpandBottom = String(Math.round(bottom));
+    fitExpandCopy();
+  }
+  // v27: garante a copy inteira dentro da altura da expansao (abaixo
+  // dos tracinhos, acima dos botoes), escalando proporcional se preciso.
+  function fitExpandCopy() {
+    if (!expandEl) return;
+    const copy = expandEl.querySelector(".living-copy");
+    if (!copy) return;
+    copy.style.transform = "";
+    const altura = expandEl.clientHeight || 0;
+    const disponivel = altura - 52 - 84;
+    const natural = copy.scrollHeight || 0;
+    let escala = 1;
+    if (disponivel > 80 && natural > disponivel) escala = Math.max(0.55, disponivel / natural);
+    if (escala < 1) copy.style.transform = "scale(" + escala.toFixed(3) + ")";
+    expandEl.dataset.ayppaExpandScale = escala.toFixed(3);
   }
   // v24: se o living-hero abrir o popover tela cheia por qualquer caminho
   // (hitbox, API, outro script), fecha ele e abre a expansao contida.
@@ -640,6 +670,7 @@
       const clone = copyOriginal.cloneNode(true);
       clone.removeAttribute("data-living-owned");
       clone.querySelectorAll("[id]").forEach((n) => n.removeAttribute("id"));
+      clone.querySelectorAll("[class*='overlay'],[class*='scrim'],[class*='veil'],[class*='pelicula']").forEach((n) => n.remove());
       expandEl.appendChild(clone);
     } else {
       const info = document.createElement("div");
@@ -661,6 +692,11 @@
       if (!/[A-Za-z\u00C0-\u00FF]{3,}/.test(b.textContent || "")) return;
       if (!botoes.includes(b)) botoes.push(b);
     });
+    // v27: Retomar/Pausar do living nao viram botao da expansao (o
+    // pause ja esta nos tracinhos); video roda salvo pause do dono.
+    for (let i = botoes.length - 1; i >= 0; i--) {
+      if (/(retomar|pausar|pause)\b/i.test(botoes[i].textContent || "")) botoes.splice(i, 1);
+    }
     if (botoes.length) {
       const actions = document.createElement("div");
       actions.className = "ayppa-expand-actions cv-home";
@@ -674,6 +710,27 @@
         expandActionOriginals.push(original);
         entryClone.appendChild(clone);
       });
+      // v27: Visitar loja visivel na expansao mesmo quando o original
+      // esta oculto no banner paisagem; destino real da loja Gandin.
+      if (!botoes.some((b) => /visitar loja/i.test(b.textContent || ""))) {
+        const visitar = document.createElement("a");
+        visitar.href = "/crm/construtoras/gandim";
+        visitar.textContent = "Visitar loja";
+        const modelo = entryClone.querySelector("a,button");
+        if (modelo) visitar.className = modelo.className;
+        visitar.dataset.ayppaExpandAction = String(expandActionOriginals.length);
+        expandActionOriginals.push(null);
+        entryClone.appendChild(visitar);
+      }
+      // v27 dono 21:57: tres botoes embaixo, nesta ordem: Visitar
+      // loja (o que faltava), Filtrar imoveis, Investidor.
+      const ordem = [/visitar loja/i, /filtrar im/i, /investidor/i];
+      const filhos = [...entryClone.children];
+      filhos.forEach((f) => { if (!ordem.some((re) => re.test(f.textContent || ""))) f.remove(); });
+      ordem.forEach((re) => {
+        const f = [...entryClone.children].find((n) => re.test(n.textContent || ""));
+        if (f) entryClone.appendChild(f);
+      });
       actions.appendChild(entryClone);
       expandEl.appendChild(actions);
     }
@@ -682,13 +739,13 @@
     if (opcoes.titulo) expandEl.setAttribute("aria-label", opcoes.titulo);
     if (opcoes.src) {
       expandVideo.src = opcoes.src;
-      if (expandVideo.play) expandVideo.play().catch(() => {});
+      if (expandVideo.play && !pausado) expandVideo.play().catch(() => {});
     } else {
       const list = playlist();
       loadBlob(list[idx]).then((url) => {
         if (url && expandVideo && expandVideo.isConnected) {
           expandVideo.src = url;
-          if (expandVideo.play) expandVideo.play().catch(() => {});
+          if (expandVideo.play && !pausado) expandVideo.play().catch(() => {});
         }
       });
     }
@@ -702,9 +759,12 @@
     }
     if (expandEl && t.closest("[data-ayppa-expand-action]")) {
       e.preventDefault(); e.stopPropagation();
-      const original = expandActionOriginals[Number(t.closest("[data-ayppa-expand-action]").dataset.ayppaExpandAction)];
+      const cloneBtn = t.closest("[data-ayppa-expand-action]");
+      const original = expandActionOriginals[Number(cloneBtn.dataset.ayppaExpandAction)];
+      const destino = !original && cloneBtn.getAttribute("href");
       closeExpand();
       if (original) original.click();
+      else if (destino) location.href = destino;
       return;
     }
     if (expandEl && t.closest("[data-expand-close]")) {
