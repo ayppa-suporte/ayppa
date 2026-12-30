@@ -1000,5 +1000,62 @@
 .gbv-information-topics .gbv-information-topic strong,.gbv-information-topics .gbv-information-topic small{display:block!important;filter:none!important;opacity:1!important}
 </style>
 <script>document.documentElement.dataset.ayppaInfo="v39";</script>
+
+<style id="ayppa-info-v42">
+/* INFORMACOES v42 (dono 30/12 00:52 -03, base v41/v39): titulo na letra
+   padrao ouro escovado alto-relevo 3D (Cinzel modelo PLANTAS) sem os
+   riscos/linhas ao redor; imagem da esquerda encheu o card, nao mexer;
+   lado direito fundo branco p/ informacoes aparecerem (texto legivel,
+   cards de numeros brancos mantidos); cards cortavam embaixo: conteudo
+   cabendo inteiro, rolagem so dentro da subtela. Vale os 5 detalhes.
+   Mini cards/HERO/FLYP/banner intactos. */
+/* 1) titulo ouro 3D, sem riscos ao redor */
+.gbv-information-reader>header,.gbv-information-reader__dialog-heading,
+.gbv-catalog-reader-dialog>header{
+  border:none!important;outline:none!important;box-shadow:none!important;background:transparent!important}
+.gbv-information-reader>header::before,.gbv-information-reader>header::after,
+.gbv-information-reader__dialog-heading::before,.gbv-information-reader__dialog-heading::after,
+.gbv-catalog-reader-dialog>header::before,.gbv-catalog-reader-dialog>header::after{
+  content:none!important;border:none!important;outline:none!important;box-shadow:none!important}
+.gbv-information-reader__dialog-heading h2,
+.gbv-information-reader>header h2,
+.gbv-catalog-reader-dialog>header h2{
+  font-family:Cinzel,Georgia,serif!important;font-weight:600!important;text-transform:uppercase!important;
+  border:none!important;outline:none!important;box-shadow:none!important;
+  background:linear-gradient(180deg,#fff4d0,#f1dfa9 30%,#ead69d 55%,#fff0c2)!important;
+  -webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important;
+  text-shadow:0 1px 0 rgba(96,67,31,.55),0 2px 2px rgba(0,0,0,.45)!important;
+  filter:drop-shadow(0 1px 0 #a17431) drop-shadow(0 3px 0 #6c481e) drop-shadow(0 6px 3px rgba(0,0,0,.8))!important}
+/* 3) lado direito branco, texto legivel; numeros brancos mantidos */
+.gbv-information-reader__content{
+  background:#ffffff!important;color:#10263f!important;box-sizing:border-box!important}
+.gbv-information-reader__content :is(p,li,aside,span,dt,dd,h4,strong,small){
+  color:#24344d!important;opacity:1!important;filter:none!important}
+.gbv-information-reader__content h3{color:#10263f!important;opacity:1!important}
+.gbv-information-reader__eyebrow{color:#8a6a2f!important;opacity:1!important}
+.gbv-information-reader__lead,.gbv-information-reader__location{color:#24344d!important;opacity:1!important}
+.gbv-information-reader__metric,.gbv-information-reader__residence,
+.gbv-information-reader__document,.gbv-information-reader__notice{
+  background:#ffffff!important;color:#10263f!important;
+  border:1px solid rgba(201,168,106,.65)!important;box-sizing:border-box!important}
+.gbv-information-reader__metric dt,.gbv-information-reader__metric span{color:#5a6a82!important}
+.gbv-information-reader__metric dd,.gbv-information-reader__document-number{color:#10263f!important}
+.gbv-information-reader__section,.gbv-information-reader__legal,.gbv-information-reader__source{color:#24344d!important}
+/* 4) sem corte embaixo: cabe inteiro, rolagem so dentro da subtela */
+.gbv-information-reader.gbv-dialog.ayppa-dialog{
+  max-height:calc(100dvh - 24px)!important;box-sizing:border-box!important}
+.gbv-information-reader.gbv-dialog.ayppa-dialog>.ayppa-dialog-body{
+  overflow:auto!important;overscroll-behavior:contain!important;box-sizing:border-box!important;
+  max-height:100%!important;padding-bottom:22px!important}
+.gbv-floating-content:has(.gbv-information-reader__layout){
+  overflow:auto!important;overscroll-behavior:contain!important;max-height:100%!important;box-sizing:border-box!important}
+.gbv-information-reader__layout{
+  height:auto!important;min-height:0!important;max-height:none!important;align-items:start!important;
+  box-sizing:border-box!important;padding-bottom:18px!important}
+.gbv-information-reader__content{height:auto!important;max-height:none!important;overflow:visible!important}
+.gbv-catalog-reader-dialog>.ayppa-dialog-body{
+  overflow:auto!important;overscroll-behavior:contain!important;box-sizing:border-box!important;padding-bottom:22px!important}
+</style>
+<script>document.documentElement.dataset.ayppaInfo="v42";</script>
 </body>
 </html>
