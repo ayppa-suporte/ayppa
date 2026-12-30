@@ -261,22 +261,19 @@
   // Agora: token por cena, timer de 6,1s a partir do playing +
   // ended, quem chegar primeiro avanca UMA vez; os 3 pre-carregados.
   let cenaToken = 0, cenaTimer = null, pausado = false;
-  // Dono 29/12 (audio): pontinhos em cima mostrando a sequencia do
-  // video de 6s, com pause do ladinho. 6 pontinhos = 6 segundos da
-  // cena, acendendo um por segundo; troca de cena recomeca.
+  // Dono 29/12 (audio): tres tracinhos em cima, um por video de 6s,
+  // mostrando a sequencia, com pause do ladinho.
   function syncBars() {
     if (!heroEl) return;
     let bars = heroEl.querySelector(":scope > .ayppa-hero-bars");
     if (!bars) {
       bars = document.createElement("div");
       bars.className = "ayppa-hero-bars";
-      bars.innerHTML = "<i></i><i></i><i></i><i></i><i></i><i></i>" +
+      bars.innerHTML = "<i></i><i></i><i></i>" +
         '<button type="button" class="ayppa-hero-pause" aria-label="Pausar video">\u275A\u275A</button>';
       heroEl.appendChild(bars);
     }
-    const t = videoEl && isFinite(videoEl.currentTime) ? videoEl.currentTime : 0;
-    const acesos = Math.min(6, Math.floor(t) + 1);
-    [...bars.querySelectorAll("i")].forEach((b, i) => b.classList.toggle("on", i < acesos));
+    [...bars.querySelectorAll("i")].forEach((b, i) => b.classList.toggle("on", i === idx));
     const btn = bars.querySelector(".ayppa-hero-pause");
     if (btn) {
       btn.textContent = pausado ? "\u25B6" : "\u275A\u275A";
@@ -284,7 +281,7 @@
     }
     if (expandEl) {
       const dots = expandEl.querySelectorAll(".ayppa-expand-dots i");
-      dots.forEach((b, i) => b.classList.toggle("on", i < acesos));
+      dots.forEach((b, i) => b.classList.toggle("on", i === idx));
     }
   }
   function togglePause() {
@@ -317,12 +314,12 @@
 .cv-hero[data-ayppa-hero-video="maiorca"] .cv-hero-image > img { opacity:0 !important; visibility:hidden !important; }
 .cv-hero[data-ayppa-hero-video="maiorca"] .living-position { display:none !important; }
 .cv-hero > .ayppa-hero-bars { position:absolute; top:14px; left:24px; display:flex; align-items:center; gap:7px; z-index:8; }
-.cv-hero > .ayppa-hero-bars > i { width:8px; height:8px; border-radius:99px; background:rgba(255,255,255,.35); box-shadow:0 1px 4px rgba(0,0,0,.45); }
+.cv-hero > .ayppa-hero-bars > i { width:34px; height:3px; border-radius:99px; background:rgba(255,255,255,.35); box-shadow:0 1px 4px rgba(0,0,0,.45); }
 .cv-hero > .ayppa-hero-bars > i.on { background:#e8c766; box-shadow:0 0 8px rgba(232,199,102,.9); }
 .cv-hero > .ayppa-hero-bars > .ayppa-hero-pause { width:30px; height:30px; margin-left:4px; border-radius:999px; border:1px solid rgba(232,199,102,.85); background:rgba(10,27,49,.72); color:#e8c766; font-size:11px; cursor:pointer; }
 #ayppa-hero-expand .ayppa-expand-info { position:absolute; left:0; top:0; bottom:0; width:min(560px,88%); padding:64px 28px 24px; z-index:2; pointer-events:none; color:#fff; background:linear-gradient(90deg,rgba(4,12,24,.55),rgba(4,12,24,0) 78%); text-shadow:0 2px 14px rgba(0,0,0,.65); font-family:inherit; }
 #ayppa-hero-expand .ayppa-expand-dots { display:flex; align-items:center; gap:7px; margin-bottom:18px; pointer-events:auto; }
-#ayppa-hero-expand .ayppa-expand-dots i { width:9px; height:9px; border-radius:99px; background:rgba(255,255,255,.35); }
+#ayppa-hero-expand .ayppa-expand-dots i { width:38px; height:3px; border-radius:99px; background:rgba(255,255,255,.35); }
 #ayppa-hero-expand .ayppa-expand-dots i.on { background:#e8c766; box-shadow:0 0 8px rgba(232,199,102,.9); }
 #ayppa-hero-expand .ayppa-expand-pause { width:32px; height:32px; margin-left:4px; border-radius:999px; border:1px solid rgba(232,199,102,.85); background:rgba(10,27,49,.72); color:#e8c766; font-size:11px; cursor:pointer; }
 #ayppa-hero-expand .ayppa-expand-title { font-size:clamp(30px,4.2vw,54px); letter-spacing:.04em; font-weight:700; color:#e8c766; text-transform:uppercase; line-height:1.05; }
@@ -330,6 +327,18 @@
 #ayppa-hero-expand .ayppa-expand-linha { margin-top:22px; font-size:clamp(14px,1.5vw,19px); line-height:1.55; }
 #ayppa-hero-expand .ayppa-expand-linha b { color:#e8c766; letter-spacing:.06em; }
 #ayppa-hero-expand .ayppa-expand-rotulo { font-size:11px; letter-spacing:.18em; text-transform:uppercase; opacity:.85; }
+/* Dono 29/12: letreiros um em cima do outro, fileiradinho, neon no
+   vidro, igual foto estatica antiga: titulo, frase, construtora,
+   imovel, localizacao, valor. */
+.cv-hero[data-ayppa-hero-video="maiorca"] .living-copy { display:flex !important; flex-direction:column !important; gap:2px !important; }
+.cv-hero[data-ayppa-hero-video="maiorca"] .living-description { display:block !important; order:3; margin:2px 0 0 !important; }
+.cv-hero[data-ayppa-hero-video="maiorca"] .living-property { display:flex !important; flex-direction:column !important; gap:2px !important; order:4; margin-top:4px !important; }
+.cv-hero[data-ayppa-hero-video="maiorca"] .living-property [data-living-developer-group] { display:block !important; order:1; }
+.cv-hero[data-ayppa-hero-video="maiorca"] .living-property [data-living-project-group] { display:none !important; }
+.cv-hero[data-ayppa-hero-video="maiorca"] .living-property [data-living-record-field="location"] { order:2; }
+.cv-hero[data-ayppa-hero-video="maiorca"] .living-property [data-living-record-field="quote"] { order:3; }
+.cv-hero[data-ayppa-hero-video="maiorca"] .living-property [data-living-record-field="source"] { order:4; }
+.cv-hero[data-ayppa-hero-video="maiorca"] .living-property [data-living-developer] { color:#e8c766 !important; }
 .cv-hero[data-ayppa-hero-video="maiorca"] .living-copy, .cv-hero[data-ayppa-hero-video="maiorca"] .cv-hero-controls, .cv-hero[data-ayppa-hero-video="maiorca"] .cv-hero-footnote, .cv-hero[data-ayppa-hero-video="maiorca"] .cv-eyebrow, .cv-hero[data-ayppa-hero-video="maiorca"] .cv-hero-copy { z-index:6 !important; }`;
     document.head.appendChild(s);
   }
@@ -490,15 +499,17 @@
     const titulo = txt("[data-living-title]", "Villa Maiorca");
     const frase = txt("[data-living-emphasis]", "O seu próximo capítulo começa aqui.");
     const construtora = txt("[data-living-developer]", "GANDIN");
+    const imovel = txt(".living-description", "Unidade 601 · 190 m² · 4 suítes · 3 vagas");
     const local = txt('[data-living-record-field="location"] dd', "Meia Praia · Itapema/SC");
     const valorRotulo = txt('[data-living-record-field="quote"] dt', "Valor · unidade 601");
     const valor = txt('[data-living-record-field="quote"] dd', "R$ 6.890.000,00");
     const info = '<div class="ayppa-expand-info">' +
-      '<div class="ayppa-expand-dots"><i></i><i></i><i></i><i></i><i></i><i></i>' +
+      '<div class="ayppa-expand-dots"><i></i><i></i><i></i>' +
       '<button type="button" class="ayppa-expand-pause" data-expand-pause aria-label="Pausar video">\u275A\u275A</button></div>' +
       '<div class="ayppa-expand-title">' + esc(titulo) + "</div>" +
       '<div class="ayppa-expand-frase">' + esc(frase) + "</div>" +
       '<div class="ayppa-expand-linha"><span class="ayppa-expand-rotulo">Construtora</span><br><b>' + esc(construtora) + "</b></div>" +
+      '<div class="ayppa-expand-linha">' + esc(imovel) + "</div>" +
       '<div class="ayppa-expand-linha"><span class="ayppa-expand-rotulo">Localização</span><br>' + esc(local) + "</div>" +
       '<div class="ayppa-expand-linha"><span class="ayppa-expand-rotulo">' + esc(valorRotulo) + "</span><br><b>" + esc(valor) + "</b></div></div>";
     expandEl.innerHTML = midia + info +
