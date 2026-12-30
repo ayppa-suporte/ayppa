@@ -1209,10 +1209,27 @@
 </style>
 <script>document.documentElement.dataset.ayppaInfo="v47";</script>
 <script>
+/* Catalogo v54 (dono 30/12 07:13 -03: nao aparecia): causa real no bundle
+   - ao clicar no mini card, o app faz HEAD no caminho antigo
+   /manus-storage/...93a65ba7.pdf e so renderiza o iframe se voltar
+   application/pdf; como o caminho nao existe como PDF, cai em
+   .gbv-catalog-unavailable (so aviso + link) e o iframe nunca nasce,
+   entao a troca de src da v48 nao tinha onde aparecer. Correcao: quando
+   cair no indisponivel, injeta o frame do leitor novo ali dentro
+   (rolando dentro da subtela), mantendo fluxo/botao voltar do app. */
 (function(){var OLD="c5743a919f7b9a280ccbaf751a24a503abdb122f778a673cf48e1ba9bf6374d4_93a65ba7.pdf",NEW="/catalogo/villa-maiorca.html";
-function fix(){document.querySelectorAll("iframe,a,object,embed").forEach(function(el){["src","href","data"].forEach(function(a){var v=el.getAttribute&&el.getAttribute(a);if(v&&v.indexOf(OLD)>-1&&v!==NEW)el.setAttribute(a,NEW);});});}
+function fix(){document.querySelectorAll("iframe,a,object,embed").forEach(function(el){["src","href","data"].forEach(function(a){var v=el.getAttribute&&el.getAttribute(a);if(v&&v.indexOf(OLD)>-1&&v!==NEW)el.setAttribute(a,NEW);});});
+document.querySelectorAll(".gbv-catalog-unavailable,[data-catalog-unavailable]").forEach(function(box){
+if(box.dataset.ayppaCatalogoV54)return;box.dataset.ayppaCatalogoV54="1";
+box.textContent="";
+var fr=document.createElement("iframe");fr.className="gbv-catalog-reader-frame";fr.src=NEW;
+fr.title="Cat\u00e1logo Villa Maiorca \u2014 Gandin";fr.setAttribute("loading","eager");
+fr.style.cssText="display:block;width:100%;height:calc(100dvh - 210px);min-height:380px;border:0;border-radius:7px;background:#fff";
+box.appendChild(fr);
+var a=document.createElement("a");a.href=NEW;a.target="_blank";a.rel="noopener noreferrer";
+a.className="gbv-outline";a.textContent="Abrir arquivo original";box.appendChild(a);});}
 fix();new MutationObserver(fix).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:["src","href","data"]});
-document.documentElement.dataset.ayppaInfo="v48";})();
+document.documentElement.dataset.ayppaInfo="v54";})();
 </script>
 <style id="ayppa-header-v50">
 /* CABECALHO v50 (dono 30/12 06:59-07:02 -03): tirar a pelicula/faixa
