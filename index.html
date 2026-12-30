@@ -863,111 +863,21 @@
   else start();
 })();
 </script>
-<script>
-// INFORMACOES Villa Maiorca v33 (prints do dono 29/12 22:29-22:30 -03):
-// 1) primeira tela: tirar o circulo/anel de fio de ouro ao redor dos cards
-//    pequenos (Catalogo, O empreendimento, Lazer e rooftop, Caracteristicas
-//    da residencia, Informacoes documentais), que desfocava escrito e imagem;
-//    cards nitidos no padrao azul/fio fino existente.
-// 2) detalhe Lazer e rooftop: imagem quebrada/so metade; corrigir p/ imagem
-//    inteira/proporcional dentro do card, mantendo as informacoes.
-// Nao mexe em HERO/FLYP/Tour. Marcacao idempotente (dataset uma vez so),
-// observer so childList: sem loop de mutacao.
-(() => {
-  if (window.__AYPPA_INFO_V33__) return; window.__AYPPA_INFO_V33__ = 1;
-  document.documentElement.dataset.ayppaInfo = "v33";
-  const TITULOS = ["Catálogo", "O empreendimento", "Lazer e rooftop",
-    "Características da residência", "Informações documentais"];
-  function estilo() {
-    if (document.getElementById("ayppa-info-v33")) return;
-    const s = document.createElement("style");
-    s.id = "ayppa-info-v33";
-    s.textContent = [
-      // sem anel/circulo dourado, sem desfoque: fio fino padrao da plataforma
-      "[data-ayppa-info-card]{outline:none!important;box-shadow:none!important;" +
-        "filter:none!important;backdrop-filter:none!important;" +
-        "border:1px solid rgba(201,168,106,.45)!important}",
-      "[data-ayppa-info-card]::before,[data-ayppa-info-card]::after{" +
-        "box-shadow:none!important;outline:none!important;filter:none!important;" +
-        "backdrop-filter:none!important;border:none!important}",
-      "[data-ayppa-info-card] *{filter:none!important;backdrop-filter:none!important;" +
-        "text-shadow:none!important}",
-      "[data-ayppa-info-card] img{filter:none!important;opacity:1!important}",
-      // imagem do Lazer inteira/proporcional preenchendo o card, sem corte quebrado
-      "[data-ayppa-lazer-media]{overflow:hidden!important;padding:0!important}",
-      "[data-ayppa-lazer-media] img,[data-ayppa-lazer-img]{" +
-        "width:100%!important;height:100%!important;max-width:none!important;" +
-        "object-fit:cover!important;object-position:center!important;" +
-        "transform:none!important;margin:0!important;filter:none!important;opacity:1!important}",
-      "[data-ayppa-lazer-bg]{background-size:cover!important;" +
-        "background-position:center!important;background-repeat:no-repeat!important;" +
-        "width:100%!important;height:100%!important;filter:none!important}"
-    ].join("\n");
-    document.head.appendChild(s);
-  }
-  function texto(el) { return (el.textContent || "").replace(/\s+/g, " ").trim(); }
-  function cardDe(tituloEl) {
-    // sobe ate o card: maior ancestral que ainda contem so este titulo
-    let el = tituloEl, card = tituloEl;
-    for (let i = 0; i < 8 && el.parentElement; i++) {
-      const pai = el.parentElement;
-      const t = texto(pai);
-      const outros = TITULOS.filter((x) => x !== texto(tituloEl) && t.includes(x));
-      if (outros.length || t.length > 220) break;
-      card = pai; el = pai;
-      if (/^(BUTTON|A|ARTICLE|LI)$/.test(pai.tagName)) break;
-    }
-    return card;
-  }
-  function marcarCards() {
-    if (!document.body || !texto(document.body).includes("Villa Maiorca")) return 0;
-    let n = 0;
-    for (const el of document.querySelectorAll("h1,h2,h3,h4,strong,b,span,div,p")) {
-      if (!TITULOS.includes(texto(el)) || el.children.length) continue;
-      const card = cardDe(el);
-      if (card && !card.dataset.ayppaInfoCard) { card.dataset.ayppaInfoCard = "1"; n++; }
-    }
-    return n;
-  }
-  function marcarLazer() {
-    if (!document.body) return 0;
-    const corpo = texto(document.body);
-    if (!corpo.includes("1.763,65") || !/LAZER E ROOFTOP/i.test(corpo)) return 0;
-    // container do detalhe: menor ancestral do numero que contem imagem/fundo
-    let alvo = null;
-    for (const el of document.querySelectorAll("div,section,article,main")) {
-      const t = texto(el);
-      if (t.includes("1.763,65") && t.includes("23") &&
-          (el.querySelector("img") || el.querySelector("[style*='background']"))) {
-        if (!alvo || t.length < texto(alvo).length) alvo = el;
-      }
-    }
-    if (!alvo) return 0;
-    let n = 0;
-    for (const img of alvo.querySelectorAll("img")) {
-      if (!img.dataset.ayppaLazerImg) { img.dataset.ayppaLazerImg = "1"; n++; }
-      const pai = img.parentElement;
-      if (pai && pai !== alvo && !pai.dataset.ayppaLazerMedia) pai.dataset.ayppaLazerMedia = "1";
-    }
-    for (const el of alvo.querySelectorAll("[style*='background']")) {
-      const bg = getComputedStyle(el).backgroundImage;
-      if (bg && bg !== "none" && !el.dataset.ayppaLazerBg) { el.dataset.ayppaLazerBg = "1"; n++; }
-    }
-    return n;
-  }
-  function aplicar() { estilo(); marcarCards(); marcarLazer(); }
-  let agendado = false;
-  const obs = new MutationObserver(() => {
-    if (agendado) return; agendado = true;
-    setTimeout(() => { agendado = false; aplicar(); }, 60);
-  });
-  function start() {
-    obs.observe(document.body || document.documentElement, { childList: true, subtree: true });
-    aplicar();
-  }
-  if (document.readyState === "loading") addEventListener("DOMContentLoaded", start, { once: true });
-  else start();
-})();
-</script>
+<style id="ayppa-info-v37">
+/* INFORMACOES Villa Maiorca v37 (dono 29/12 22:48 -03: v33 nao mudou nada).
+   Causa no bundle real: cards .gbv-information-topic (button flex coluna)
+   com foto .gbv-information-topic-photo height:92px SEM flex:none — a foto
+   encolhia p/ faixa no topo; borda dourada #c9a86a66/#c9a86a !important da
+   skin/navy = fio ao redor; detalhe .gbv-information-reader__photo>img
+   object-fit:cover cortava a imagem. Correcao nos seletores reais: */
+.gbv-information-topics .gbv-information-topic{border:none!important;outline:none!important;box-shadow:none!important;filter:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.gbv-information-topics .gbv-information-topic::before,.gbv-information-topics .gbv-information-topic::after{content:none!important;border:none!important;box-shadow:none!important;filter:none!important}
+.gbv-information-topics .gbv-information-topic .gbv-information-topic-photo{display:block!important;height:110px!important;min-height:110px!important;flex:0 0 110px!important;width:100%!important;overflow:hidden!important;filter:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.gbv-information-topics .gbv-information-topic .gbv-information-topic-photo img{display:block!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:center!important;filter:none!important;opacity:1!important;transform:none!important}
+.gbv-information-topics .gbv-information-topic strong,.gbv-information-topics .gbv-information-topic small{filter:none!important;text-shadow:none!important}
+.gbv-information-reader__photo>img{object-fit:contain!important;object-position:center!important;filter:none!important;opacity:1!important;transform:none!important;background:#10263f!important}
+.gbv-information-reader__photo{filter:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+</style>
+<script>document.documentElement.dataset.ayppaInfo="v37";</script>
 </body>
 </html>
