@@ -1098,10 +1098,16 @@
   overflow:hidden!important;padding-bottom:0!important;min-height:0!important}
 .gbv-information-reader.gbv-dialog.ayppa-dialog .gbv-information-reader__layout{
   height:100%!important;max-height:100%!important}
-.gbv-catalog-reader-dialog{max-height:calc(100dvh - 24px)!important;box-sizing:border-box!important}
-.gbv-catalog-reader-dialog>.ayppa-dialog-body{
-  overflow-y:auto!important;overscroll-behavior:contain!important;
-  max-height:calc(100dvh - 110px)!important;padding-bottom:18px!important;box-sizing:border-box!important}
+/* Catalogo (1o mini card, longo): abre na subtela cabendo na tela e
+   rola SO dentro dela (frame do catalogo), p/ leitura/ver catalogo. */
+.gbv-catalog-reader-dialog.ayppa-dialog{
+  height:100dvh!important;max-height:100dvh!important;overflow:hidden!important;box-sizing:border-box!important}
+.gbv-catalog-reader-dialog.ayppa-dialog>.ayppa-dialog-body{
+  height:calc(100dvh - 52px)!important;max-height:calc(100dvh - 52px)!important;min-height:0!important;
+  overflow:hidden!important;padding:0!important;box-sizing:border-box!important}
+.gbv-catalog-reader-surface,.gbv-catalog-reader-frame{
+  height:100%!important;max-height:100%!important;min-height:0!important;box-sizing:border-box!important}
+.gbv-catalog-reader-frame{overflow:auto!important;overscroll-behavior:contain!important}
 </style>
 <script>document.documentElement.dataset.ayppaInfo="v47";</script>
 </body>
