@@ -1097,5 +1097,45 @@
 .gbv-information-topics .gbv-information-topic .gbv-catalog-symbol{display:flex!important;align-items:center!important;justify-content:center!important;font-size:44px!important;color:#e8c766!important}
 </style>
 <script>document.documentElement.dataset.ayppaInfo="v44";</script>
+
+<style id="ayppa-info-v45">
+/* INFORMACOES v45 (dono 30/12 01:02 -03, base v44): painel da direita
+   das subtelas branco com letreiros ouro escovado e azul. Causa da v42
+   nao pegar: skin navy do bundle
+   .gbv-information-reader__content:not([data-flyp-panel-host] *)
+   {background-color:#0a1931!important} vencia por especificidade o
+   background:#fff da v42. Correcao na origem: seletores mais fortes
+   (reader + content + :not, incl. --canonical) e background-color.
+   Titulo principal letra padrao e imagem da esquerda intactos, sem
+   corte embaixo (v42), mini cards v44/HERO/FLYP/banner intactos. */
+.gbv-information-reader .gbv-information-reader__content:not([data-flyp-panel-host] *),
+.gbv-information-reader--canonical .gbv-information-reader__content:not([data-flyp-panel-host] *){
+  background-color:#ffffff!important;background-image:none!important;
+  color:#10263f!important;border-color:rgba(201,168,106,.65)!important}
+.gbv-information-reader .gbv-information-reader__content :is(.gbv-information-reader__section,.gbv-information-reader__document,.gbv-information-reader__legal,.gbv-information-reader__notice,.gbv-information-reader__metric,.gbv-information-reader__residence):not([data-flyp-panel-host] *){
+  background-color:#ffffff!important;background-image:none!important;
+  color:#10263f!important;border:1px solid rgba(201,168,106,.65)!important;box-sizing:border-box!important}
+.gbv-information-reader .gbv-information-reader__content :is(p,li,aside,span,dt,dd,small,strong),
+.gbv-information-reader--canonical .gbv-information-reader__content :is(p,li,aside){
+  color:#1d3a5f!important;opacity:1!important;filter:none!important}
+.gbv-information-reader .gbv-information-reader__content .gbv-information-reader__eyebrow,
+.gbv-information-reader--canonical .gbv-information-reader__content .gbv-information-reader__eyebrow{
+  color:#8a6a2f!important;opacity:1!important;letter-spacing:.14em!important}
+.gbv-information-reader .gbv-information-reader__content :is(h3,h4){
+  font-family:Cinzel,Georgia,serif!important;font-weight:600!important;
+  background:linear-gradient(180deg,#c49a4a,#8a6a2f 55%,#b98a3e)!important;
+  -webkit-background-clip:text!important;background-clip:text!important;
+  -webkit-text-fill-color:transparent!important;color:#8a6a2f!important;
+  filter:drop-shadow(0 1px 0 rgba(255,244,208,.9))!important;opacity:1!important}
+.gbv-information-reader .gbv-information-reader__content .gbv-information-reader__metric dt,
+.gbv-information-reader .gbv-information-reader__content .gbv-information-reader__metric span{
+  color:#8a6a2f!important}
+.gbv-information-reader .gbv-information-reader__content .gbv-information-reader__metric dd,
+.gbv-information-reader .gbv-information-reader__content .gbv-information-reader__document-number{
+  color:#10263f!important}
+.gbv-information-reader .gbv-information-reader__content :is(.gbv-information-reader__lead,.gbv-information-reader__location,.gbv-information-reader__source){
+  color:#1d3a5f!important;opacity:1!important}
+</style>
+<script>document.documentElement.dataset.ayppaInfo="v45";</script>
 </body>
 </html>
