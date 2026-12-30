@@ -1116,5 +1116,18 @@ function fix(){document.querySelectorAll("iframe,a,object,embed").forEach(functi
 fix();new MutationObserver(fix).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:["src","href","data"]});
 document.documentElement.dataset.ayppaInfo="v48";})();
 </script>
+<style id="ayppa-logo-v51">
+/* v51: logo AYPPA padrao no cabecalho Empreendimento + Unidades,
+   tamanho normal das telas anteriores (161x49 do CSS real), sem
+   encolher nem ficar atras de nada. So cabecalho; botoes/abas/foto intactos. */
+.cv-site-header .cv-site-brand--curation{flex:0 0 auto!important;min-width:max-content!important;max-width:none!important;overflow:visible!important;position:relative!important;z-index:3!important}
+.cv-site-header .cv-site-brand--curation>img{width:161px!important;height:49px!important;min-width:161px!important;min-height:49px!important;max-width:none!important;max-height:none!important;object-fit:contain!important;object-position:left center!important;flex:0 0 161px!important;opacity:1!important;visibility:visible!important;position:relative!important;z-index:3!important;transform:none!important;clip-path:none!important}
+.cv-site-header .cv-site-brand--curation .cv-site-brand-divider{flex:0 0 auto!important;position:relative!important;z-index:3!important}
+</style>
+<script>
+(function(){function fix(){document.querySelectorAll(".cv-site-brand--curation>img").forEach(function(img){if(img.getAttribute("src")!=="/assets/portal/ayppa-wordmark-sharp.png")img.setAttribute("src","/assets/portal/ayppa-wordmark-sharp.png");if(img.alt!=="AYPPA\u00b0")img.alt="AYPPA\u00b0";});}
+fix();new MutationObserver(fix).observe(document.documentElement,{childList:true,subtree:true});
+document.documentElement.dataset.ayppaLogo="v51";})();
+</script>
 </body>
 </html>
