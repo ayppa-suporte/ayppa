@@ -43,8 +43,8 @@
 // v14 cria a sobretela DENTRO do dialog aberto, clique por delegacao capture no document,
 // Escape fecha so a sobretela (sem fechar a ficha) e os 4 botoes dividem a fileira igual.
 (() => {
-  if (window.__AYPPA_THF_V32__) return; window.__AYPPA_THF_V32__ = 1;
-  document.documentElement.dataset.ayppaThf = "v32";
+  if (window.__AYPPA_THF_V34__) return; window.__AYPPA_THF_V34__ = 1;
+  document.documentElement.dataset.ayppaThf = "v34";
   // Registro por empreendimento (fluxo do dono): as 3 primeiras fotos de cada
   // empreendimento viram conjunto de 3 HERO 6s (carrossel do hero principal) +
   // FLYP verticais da mesma geracao, guardados nas subtelas do proprio
@@ -141,7 +141,7 @@
     const extra = panel.querySelector("[data-thf-head-extra]");
     if(extra) extra.innerHTML = `<button type="button" data-back class="thf-btn" style="border-radius:999px;padding:9px 18px;font:inherit;font-weight:700;white-space:nowrap">← Voltar</button><span style="color:#f5e7bd;font-weight:700;white-space:nowrap">${label}</span>`;
     body.innerHTML =
-      `<div data-large-wrap style="position:relative;width:100%;height:100%;min-height:0;box-sizing:border-box;border-radius:18px;border:1px solid rgba(232,199,102,.55);background:#000;overflow:hidden">
+      `<div data-large-wrap style="position:relative;margin:auto;box-sizing:border-box;border-radius:18px;border:1px solid rgba(232,199,102,.55);background:#000;overflow:hidden;${kind==="hero"?"width:100%;height:min(760px,calc(100dvh - 205px));min-height:min(420px,calc(100dvh - 205px))":"width:min(100%,calc((100dvh - 205px)*9/16));height:min(760px,calc(100dvh - 205px));min-height:min(420px,calc(100dvh - 205px))"}">
         <video data-large muted loop playsinline controls preload="auto" aria-label="${label}" style="position:absolute;inset:0;display:block;width:100%;height:100%;background:#000;object-fit:cover;object-position:center"></video>
       </div>`;
     const video = body.querySelector("video");
