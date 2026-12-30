@@ -44,7 +44,7 @@
 // Escape fecha so a sobretela (sem fechar a ficha) e os 4 botoes dividem a fileira igual.
 (() => {
   if (window.__AYPPA_THF_V28__) return; window.__AYPPA_THF_V28__ = 1;
-  document.documentElement.dataset.ayppaThf = "v29";
+  document.documentElement.dataset.ayppaThf = "v30";
   // Registro por empreendimento (fluxo do dono): as 3 primeiras fotos de cada
   // empreendimento viram conjunto de 3 HERO 6s (carrossel do hero principal) +
   // FLYP verticais da mesma geracao, guardados nas subtelas do proprio
@@ -138,7 +138,7 @@
     body.innerHTML =
       `<div style="display:flex;flex-direction:column;align-items:center;gap:12px;width:100%;padding:14px;box-sizing:border-box;border-radius:18px;border:1px solid rgba(232,199,102,.55);background:linear-gradient(145deg,#173451,#10263f)">
         <div style="display:flex;align-items:center;gap:12px;width:100%;max-width:${kind==="hero"?"1100px":"480px"}">
-          <button type="button" data-back style="border:1px solid rgba(232,199,102,.85);background:#0a1b31;color:#fff;border-radius:999px;padding:9px 18px;font:inherit;font-weight:700;cursor:pointer">← Voltar</button>
+          <button type="button" data-back class="thf-btn" style="border-radius:999px;padding:9px 18px;font:inherit;font-weight:700">← Voltar</button>
           <div style="color:#f5e7bd;font-weight:700">${label}</div>
         </div>
         <video data-large muted loop playsinline controls preload="auto" aria-label="${label}" style="display:block;background:#000;object-fit:cover;border:1px solid rgba(232,199,102,.55);border-radius:18px;${kind==="hero"?"width:min(1100px,100%);aspect-ratio:16/9":"height:min(74dvh,760px);aspect-ratio:9/16;max-width:100%"}"></video>
@@ -155,7 +155,7 @@
     const empNome = (empreendimentoAtual() || {}).nome || "Villa Maiorca";
     panel.setAttribute("aria-label", "Vídeos " + (kind === "hero" ? "HERO " : "FLYP ") + empNome);
     panel.style.cssText = "position:fixed;inset:0;z-index:2147483000;background:#0a1428 url(/assets/leather-navy-fine.webp) center/cover;color:#fff;display:flex;padding:14px 16px 18px;box-sizing:border-box;font-family:inherit;overflow:hidden";
-    panel.innerHTML = `<div class="thf-main" style="display:flex;flex-direction:column;width:min(1280px,100%);max-height:100%;margin:auto;padding:18px;box-sizing:border-box;border-radius:22px;border:2px solid rgba(232,199,102,.9);background:#10263f;box-shadow:0 18px 50px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.08)"><div style="display:flex;align-items:center;gap:12px;width:100%"><div style="font-size:clamp(20px,3vw,34px);font-weight:700;color:#e8c766;margin-right:auto">${empNome} · ${kind === "hero" ? "HERO" : "FLYP°"}</div><button type="button" data-close aria-label="Fechar" style="width:44px;height:44px;border-radius:999px;border:1px solid rgba(232,199,102,.85);background:#0a1b31;color:#fff;font-size:22px;cursor:pointer">×</button></div><div class="thf-body" style="display:grid;gap:16px;overflow:auto;width:100%;margin:16px auto 0;justify-content:center;padding:2px"></div></div>`;
+    panel.innerHTML = `<style>.thf-btn{background:linear-gradient(145deg,#173451,#10263f)!important;border:1px solid rgba(201,168,106,.9)!important;color:#e8dcc6!important;cursor:pointer;transition:transform .18s ease,background .18s ease,border-color .18s ease}.thf-btn:hover,.thf-btn:active,.thf-btn:focus-visible{background:#234463!important;border-color:#c9a86a!important;color:#fff0cf!important;transform:translateY(-2px)}</style><div class="thf-main" style="display:flex;flex-direction:column;width:min(1280px,100%);max-height:100%;margin:auto;padding:18px;box-sizing:border-box;border-radius:22px;border:2px solid rgba(232,199,102,.9);background:linear-gradient(rgba(16,38,63,.84),rgba(16,38,63,.9)),url(/assets/leather-navy-fine.webp) center/cover;box-shadow:0 18px 50px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.08)"><div style="display:flex;align-items:center;gap:12px;width:100%"><div style="font-size:clamp(20px,3vw,34px);margin-right:auto;font-family:Cinzel,Georgia,'Times New Roman',serif;font-weight:600;text-transform:uppercase;letter-spacing:.04em;background:linear-gradient(180deg,#fff4d0,#f1dfa9 30%,#ead69d 55%,#fff0c2);-webkit-background-clip:text;background-clip:text;color:#f1dfa9;-webkit-text-fill-color:transparent;text-shadow:0 1px 0 rgba(96,67,31,.55),0 2px 2px rgba(0,0,0,.45);filter:drop-shadow(0 1px 0 #a17431) drop-shadow(0 3px 0 #6c481e) drop-shadow(0 6px 3px rgba(0,0,0,.8))">${empNome} · ${kind === "hero" ? "HERO" : "FLYP°"}</div><button type="button" data-close class="thf-btn" aria-label="Fechar" style="width:44px;height:44px;border-radius:999px;font-size:22px">×</button></div><div class="thf-body" style="display:grid;gap:16px;overflow:auto;width:100%;margin:16px auto 0;justify-content:center;padding:2px"></div></div>`;
     // Dentro do dialog modal da ficha (top layer); fora dele a sobretela fica inert/atras.
     const host = (fromBtn && fromBtn.closest && fromBtn.closest("dialog")) ||
       document.querySelector("dialog[open]") || document.body;
