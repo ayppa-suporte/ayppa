@@ -1321,5 +1321,81 @@ document.addEventListener("keydown",function(ev){
 document.documentElement.dataset.ayppaPlantas="v53";
 })();
 </script>
+<style id="ayppa-obra-v52">
+/* ANDAMENTO DA OBRA v52 (dono 30/12 07:10 -03): a tela abria certa mas
+   rolava p/ baixo. Estrutura real (ayppa-broker-construction-live-v1):
+   .gbv-building[data-works-mode=progress] .gbv-works-main > heading +
+   section.broker-construction-preview (toolbar, status-card Itapema
+   Torre, media-card com AO VIVO, real-metrics, disclosure) empilhados,
+   superficie clamp(300px,46dvh,540px) = estouro em 1366x768.
+   Correcao so no modo progress: dados que estavam p/ baixo organizados
+   dentro do card em duas colunas (midia/AO VIVO a esquerda, status+
+   metricas+aviso a direita), alturas compactas, sem rolar; AO VIVO
+   mais a esquerda (6px); topo sem pelicula azul (couro limpo, cards
+   nos azuis padrao #173451->#10263f) e fio cinza sob o titulo.
+   HERO/FLYP/Informacoes/banner/logo intactos. */
+.gbv-building[data-works-mode="progress"] .gbv-works-main{
+  padding:12px 64px 12px 16px!important;overflow:hidden!important;
+  background-color:#0a0c10!important;
+  background-image:linear-gradient(#0a0c1099,#0a0c1099),url(/assets/leather-navy-fine.webp)!important;
+  background-size:auto,920px 920px!important;background-repeat:repeat!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.gbv-building[data-works-mode="progress"] .gbv-works-main-heading{
+  margin-bottom:8px!important;padding-bottom:6px!important;
+  border-bottom:1px solid rgba(189,181,168,.55)!important;background:transparent!important}
+.gbv-building[data-works-mode="progress"] .gbv-works-main-heading h2{font-size:20px!important}
+.gbv-building[data-works-mode="progress"] .gbv-works-main-heading button{
+  min-height:34px!important;padding:6px 12px!important}
+.gbv-building[data-works-mode="progress"] .broker-construction-preview{
+  display:grid!important;gap:8px 12px!important;align-items:stretch!important;
+  grid-template-columns:minmax(0,1.55fr) minmax(250px,.85fr)!important;
+  grid-template-areas:"toolbar toolbar" "media status" "media metrics" "media disclosure"!important}
+.gbv-building[data-works-mode="progress"] .broker-construction-toolbar{
+  grid-area:toolbar;background:transparent!important}
+.gbv-building[data-works-mode="progress"] .broker-construction-status-card{grid-area:status}
+.gbv-building[data-works-mode="progress"] .broker-construction-media-card{grid-area:media}
+.gbv-building[data-works-mode="progress"] .broker-construction-real-metrics{grid-area:metrics}
+.gbv-building[data-works-mode="progress"] .broker-construction-disclosure-card:last-child{grid-area:disclosure}
+.gbv-building[data-works-mode="progress"] :is(.broker-construction-state,.broker-construction-off){
+  min-height:24px!important;padding:3px 9px!important;font-size:11px!important}
+.gbv-building[data-works-mode="progress"] .broker-outline-button{
+  min-height:32px!important;padding:5px 12px!important}
+.gbv-building[data-works-mode="progress"] :is(.broker-construction-status-card,.broker-construction-media-card,.broker-construction-disclosure-card){
+  background:linear-gradient(145deg,#173451,#10263f)!important}
+.gbv-building[data-works-mode="progress"] .broker-construction-status-card{
+  padding:9px 12px!important;gap:6px!important;align-content:center!important}
+.gbv-building[data-works-mode="progress"] .broker-construction-record-title{gap:2px!important}
+.gbv-building[data-works-mode="progress"] .broker-construction-record-title strong{font-size:17px!important}
+.gbv-building[data-works-mode="progress"] .broker-construction-record-title span{font-size:12px!important}
+.gbv-building[data-works-mode="progress"] .broker-construction-picker select{min-height:36px!important;padding:6px 8px!important}
+.gbv-building[data-works-mode="progress"] .broker-construction-media-card{
+  display:flex!important;flex-direction:column!important;padding:6px!important;min-height:0!important}
+.gbv-building[data-works-mode="progress"] .broker-video-surface{
+  flex:1 1 auto!important;min-height:170px!important;height:auto!important;background:#10263f!important}
+.gbv-building[data-works-mode="progress"] .broker-construction-demo-live{
+  top:6px!important;inset-inline-start:6px!important;padding:5px 8px!important}
+.gbv-building[data-works-mode="progress"] .broker-media-status{bottom:6px!important;left:6px!important}
+.gbv-building[data-works-mode="progress"] .broker-video-controls{margin:6px 2px 0!important}
+.gbv-building[data-works-mode="progress"] .broker-construction-real-metrics{
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:6px!important;align-content:start!important}
+.gbv-building[data-works-mode="progress"] .broker-construction-real-metrics>div{
+  display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:center!important;
+  gap:1px 10px!important;padding:6px 10px!important;
+  background:linear-gradient(145deg,#173451,#10263f)!important}
+.gbv-building[data-works-mode="progress"] .broker-construction-real-metrics strong{font-size:18px!important}
+.gbv-building[data-works-mode="progress"] .broker-construction-real-metrics span{font-size:12px!important}
+.gbv-building[data-works-mode="progress"] .broker-construction-real-metrics small{
+  grid-column:1/-1!important;font-size:11px!important}
+.gbv-building[data-works-mode="progress"] .broker-construction-disclosure-card{
+  padding:8px 10px!important;gap:3px!important;font-size:12px!important;align-content:center!important}
+@media(max-width:700px){
+ .gbv-building[data-works-mode="progress"] .gbv-works-main{padding:12px 56px 12px 12px!important;overflow:auto!important}
+ .gbv-building[data-works-mode="progress"] .broker-construction-preview{
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-template-areas:"toolbar" "status" "media" "metrics" "disclosure"!important}
+ .gbv-building[data-works-mode="progress"] .broker-video-surface{flex:none!important;height:220px!important;min-height:220px!important}
+}
+</style>
+<script>document.documentElement.dataset.ayppaObra="v52";</script>
 </body>
 </html>
