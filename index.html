@@ -1271,6 +1271,136 @@ document.documentElement.dataset.ayppaInfo="v48";})();
 fix();new MutationObserver(fix).observe(document.documentElement,{childList:true,subtree:true});
 document.documentElement.dataset.ayppaLogo="v51";})();
 </script>
+<style id="ayppa-plantas-v53">
+/* PLANTAS v53 (dono 30/12 07:12 -03): tirar a pelicula azul de cima da
+   tela PLANTAS (letras so no couro limpo, padrao v50 reforcado no reader
+   de obras com .gbv-plan-grid) e clicar numa planta (Apartamento tipo ou
+   Penthouse) abre maior em subtela/card grande padrao PLANTAS aprovado
+   (couro navy, card maior com couro, subcard nos azuis padrao, fios
+   dourados, titulo Cinzel ouro escovado alto-relevo 3D, botao azulzinho
+   com dourado hover), imagem inteira sem cortar, nome e Voltar, igual
+   modelos HERO/FLYP (card pequeno -> grande -> voltar). Estrutura real:
+   dialog.gbv-maiorca-unit-skin .gbv-works-main.gbv-information-reader
+   > .gbv-plan-grid img (maiorca-tipo.webp / maiorca-penthouse.webp). */
+.gbv-floating-panel:has(.gbv-plan-grid),
+.gbv-floating-content:has(.gbv-plan-grid),
+.gbv-works-main.gbv-information-reader:has(>.gbv-plan-grid){
+  background-color:#0a0c10!important;
+  background-image:linear-gradient(#0a0c1099,#0a0c1099),url(/assets/leather-navy-fine.webp)!important;
+  background-size:auto,920px 920px!important;
+  background-position:center,left top!important;
+  background-repeat:repeat!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.gbv-works-main.gbv-information-reader:has(>.gbv-plan-grid)::before,
+.gbv-works-main.gbv-information-reader:has(>.gbv-plan-grid)::after{
+  background:none!important;box-shadow:none!important;content:none!important}
+.gbv-works-main.gbv-information-reader:has(>.gbv-plan-grid)>header,
+.gbv-works-main.gbv-information-reader:has(>.gbv-plan-grid)>.gbv-information-reader__dialog-heading{
+  background:transparent!important;box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.gbv-plan-grid img{cursor:zoom-in!important}
+.ayppa-planta-v53{position:fixed;inset:0;z-index:9999;display:flex;
+  align-items:center;justify-content:center;padding:18px;box-sizing:border-box;
+  background-color:#0a0c10;
+  background-image:linear-gradient(#0a0c1099,#0a0c1099),url(/assets/leather-navy-fine.webp);
+  background-size:auto,920px 920px;background-repeat:repeat}
+.ayppa-planta-v53 *{box-sizing:border-box}
+.ayppa-planta-v53-main{width:min(1180px,100%);max-height:100%;display:flex;
+  flex-direction:column;gap:12px;padding:16px 18px;border-radius:22px;
+  border:2px solid rgba(201,168,106,.9);
+  background-image:linear-gradient(rgba(16,38,63,.84),rgba(16,38,63,.9)),url(/assets/leather-navy-fine.webp);
+  background-size:auto,920px 920px;background-repeat:repeat}
+.ayppa-planta-v53-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.ayppa-planta-v53-title{font-family:Cinzel,Georgia,serif;font-weight:600;
+  text-transform:uppercase;letter-spacing:.06em;font-size:clamp(20px,3vw,30px);
+  background:linear-gradient(180deg,#fff4d0,#f1dfa9 30%,#ead69d 55%,#fff0c2);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  text-shadow:0 1px 0 rgba(96,67,31,.55),0 2px 2px rgba(0,0,0,.45);
+  filter:drop-shadow(0 1px 0 #a17431) drop-shadow(0 3px 0 #6c481e) drop-shadow(0 6px 3px rgba(0,0,0,.8))}
+.ayppa-planta-v53-name{color:#f3e9d7;font-size:15px;font-weight:600}
+.ayppa-planta-v53-btn{margin-left:auto;padding:8px 16px;border-radius:10px;
+  background:linear-gradient(145deg,#173451,#10263f);
+  border:1px solid rgba(201,168,106,.9);color:#e8dcc6;cursor:pointer;
+  font:inherit;font-size:13px;transition:transform .18s,background .18s,color .18s}
+.ayppa-planta-v53-btn:hover,.ayppa-planta-v53-btn:focus-visible{
+  background:#234463;border-color:#c9a86a;color:#fff0cf;transform:translateY(-2px)}
+.ayppa-planta-v53-close{margin-left:0;width:38px;height:38px;padding:0;border-radius:50%}
+.ayppa-planta-v53-body{border:1px solid rgba(201,168,106,.55);border-radius:18px;
+  padding:10px;background:linear-gradient(145deg,#173451,#10263f);
+  display:flex;align-items:center;justify-content:center;min-height:0}
+.ayppa-planta-v53-body img{display:block;max-width:100%;
+  max-height:calc(100dvh - 190px);width:auto;height:auto;object-fit:contain;
+  background:#fff;border-radius:10px}
+</style>
+<script>
+(function(){
+"use strict";
+var NAMES={"maiorca-tipo.webp":"Planta \u2022 Apartamento tipo","maiorca-penthouse.webp":"Planta \u2022 Penthouse"};
+function planName(img){
+  var card=img.closest("figure,button,a,article,li,div");
+  var cap=card?card.querySelector("figcaption,small,span"):null;
+  var txt=cap?(cap.textContent||"").trim():"";
+  if(txt&&/planta/i.test(txt))return txt;
+  if(img.alt&&img.alt.trim())return img.alt.trim();
+  var src=img.getAttribute("src")||"";
+  for(var k in NAMES){if(src.indexOf(k)>=0)return NAMES[k];}
+  return "Planta";
+}
+function close(){
+  var el=document.querySelector(".ayppa-planta-v53");
+  if(el)el.remove();
+}
+function open(img){
+  close();
+  var host=img.closest("dialog[open]")||img.closest("dialog")||document.body;
+  var wrap=document.createElement("div");
+  wrap.className="ayppa-planta-v53";
+  wrap.setAttribute("role","dialog");
+  wrap.setAttribute("aria-label",planName(img));
+  var main=document.createElement("div");main.className="ayppa-planta-v53-main";
+  var head=document.createElement("div");head.className="ayppa-planta-v53-head";
+  var title=document.createElement("span");title.className="ayppa-planta-v53-title";title.textContent="Plantas";
+  var name=document.createElement("span");name.className="ayppa-planta-v53-name";name.textContent=planName(img);
+  var back=document.createElement("button");back.type="button";back.className="ayppa-planta-v53-btn";back.textContent="\u2190 Voltar";
+  back.addEventListener("click",close);
+  var x=document.createElement("button");x.type="button";x.className="ayppa-planta-v53-btn ayppa-planta-v53-close";x.textContent="\u2715";x.setAttribute("aria-label","Fechar");
+  x.addEventListener("click",close);
+  head.append(title,name,back,x);
+  var body=document.createElement("div");body.className="ayppa-planta-v53-body";
+  var big=document.createElement("img");
+  big.src=img.currentSrc||img.src;big.alt=planName(img);
+  body.appendChild(big);
+  main.append(head,body);
+  wrap.appendChild(main);
+  wrap.addEventListener("click",function(ev){if(ev.target===wrap)close();});
+  host.appendChild(wrap);
+  back.focus();
+}
+document.addEventListener("click",function(ev){
+  var t=ev.target;
+  if(!t||!t.closest)return;
+  if(t.closest(".ayppa-planta-v53"))return;
+  var grid=t.closest(".gbv-plan-grid");
+  if(!grid)return;
+  var reader=grid.closest(".gbv-works-main.gbv-information-reader")||grid.closest(".gbv-information-reader");
+  if(!reader)return;
+  var img=t.closest("img")||t.querySelector("img");
+  if(!img){
+    var card=t.closest("figure,button,a,article,li");
+    img=card?card.querySelector("img"):null;
+  }
+  if(!img)return;
+  ev.preventDefault();ev.stopPropagation();
+  open(img);
+},true);
+document.addEventListener("keydown",function(ev){
+  if(ev.key==="Escape"&&document.querySelector(".ayppa-planta-v53")){
+    ev.preventDefault();ev.stopPropagation();close();
+  }
+},true);
+document.documentElement.dataset.ayppaPlantas="v53";
+})();
+</script>
 <style id="ayppa-obra-v52">
 /* ANDAMENTO DA OBRA v52 (dono 30/12 07:10 -03): a tela abria certa mas
    rolava p/ baixo. Estrutura real (ayppa-broker-construction-live-v1):
