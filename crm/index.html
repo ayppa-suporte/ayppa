@@ -226,7 +226,7 @@
 <script defer src="/assets/villa-maiorca-correcao-v1.js?v=villa-maiorca-correcao-v2"></script>
 
 <script>
-// VITRINE_HERO_VIDEO v22: conjunto de 3 HERO 6s do empreendimento em carrossel
+// VITRINE_HERO_VIDEO v23: conjunto de 3 HERO 6s do empreendimento em carrossel
 // no hero principal, video limpo por baixo, texto neon no vidro por cima.
 // Fluxo do dono: cada empreendimento tem seu conjunto de 3 (3 primeiras fotos);
 // Gandin = 6 conjuntos. Hoje so Villa Maiorca tem videos: gira os 3 dela.
@@ -234,9 +234,9 @@
 // texto do hero acompanha o empreendimento em destaque na vitrine.
 (() => {
   "use strict";
-  if (window.__AYPPA_VITRINE_HERO_VIDEO_V21__) return;
-  window.__AYPPA_VITRINE_HERO_VIDEO_V21__ = 1;
-  document.documentElement.dataset.ayppaHeroVideo = "v22";
+  if (window.__AYPPA_VITRINE_HERO_VIDEO_V23__) return;
+  window.__AYPPA_VITRINE_HERO_VIDEO_V23__ = 1;
+  document.documentElement.dataset.ayppaHeroVideo = "v23";
   const FALLBACK = [{
     nome: "Villa Maiorca", base: "/assets/tour-hero-flyp/villa-maiorca/",
     hero: [["01-fachada","Fachada"],["02-aerea","Vista aérea"],["03-orla","Vista da orla"]]
@@ -253,6 +253,34 @@
     return emp.hero.map(([id]) => emp.base + id + "-hero-6s.mp4.b64");
   }
   const cache = {}; let idx = 0, videoEl = null, heroEl = null;
+  // v23: rotacao a prova de corrida. Prova real 29/12: so 2 cenas
+  // giravam (fachada->orla), a aerea era pulada. Causas possiveis no
+  // codigo v22: apply() a cada 500ms dava play() no video ja ended
+  // (replay da cena velha enquanto o blob do proximo chegava) e o
+  // avanco dependia so do ended, sem trava contra avanco duplo.
+  // Agora: token por cena, timer de 6,1s a partir do playing +
+  // ended, quem chegar primeiro avanca UMA vez; os 3 pre-carregados.
+  let cenaToken = 0, cenaTimer = null;
+  function syncBars() {
+    if (!heroEl) return;
+    const list = playlist();
+    let bars = heroEl.querySelector(":scope > .ayppa-hero-bars");
+    if (!bars) {
+      bars = document.createElement("div");
+      bars.className = "ayppa-hero-bars";
+      bars.setAttribute("aria-hidden", "true");
+      heroEl.appendChild(bars);
+    }
+    while (bars.children.length < list.length) bars.appendChild(document.createElement("i"));
+    while (bars.children.length > list.length) bars.lastChild.remove();
+    [...bars.children].forEach((b, i) => b.classList.toggle("on", i === idx));
+  }
+  function avancar(token) {
+    if (token !== cenaToken) return;
+    cenaToken++; // trava: ended+timer da mesma cena nao avancam 2x
+    if (cenaTimer) { clearTimeout(cenaTimer); cenaTimer = null; }
+    playIndex(idx + 1);
+  }
   function style() {
     if (document.getElementById("ayppa-vitrine-hero-video-style")) return;
     const s = document.createElement("style");
@@ -262,6 +290,10 @@
 .cv-hero > video.ayppa-hero-video-maiorca { position:absolute !important; inset:0 !important; width:100% !important; height:100% !important; object-fit:cover !important; object-position:50% 60% !important; z-index:2 !important; pointer-events:none !important; opacity:0 !important; visibility:hidden !important; background:transparent; }
 .cv-hero[data-ayppa-hero-video="maiorca"] > video.ayppa-hero-video-maiorca { opacity:1 !important; visibility:visible !important; }
 .cv-hero[data-ayppa-hero-video="maiorca"] .cv-hero-image > img { opacity:0 !important; visibility:hidden !important; }
+.cv-hero[data-ayppa-hero-video="maiorca"] .living-position { display:none !important; }
+.cv-hero > .ayppa-hero-bars { position:absolute; left:50%; bottom:14px; transform:translateX(-50%); display:flex; gap:6px; z-index:7; pointer-events:none; }
+.cv-hero > .ayppa-hero-bars > i { width:34px; height:3px; border-radius:99px; background:rgba(255,255,255,.35); }
+.cv-hero > .ayppa-hero-bars > i.on { background:#e8c766; }
 .cv-hero[data-ayppa-hero-video="maiorca"] .living-copy, .cv-hero[data-ayppa-hero-video="maiorca"] .cv-hero-controls, .cv-hero[data-ayppa-hero-video="maiorca"] .cv-hero-footnote, .cv-hero[data-ayppa-hero-video="maiorca"] .cv-eyebrow, .cv-hero[data-ayppa-hero-video="maiorca"] .cv-hero-copy { z-index:6 !important; }`;
     document.head.appendChild(s);
   }
@@ -282,19 +314,31 @@
     idx = ((i % list.length) + list.length) % list.length;
     const alvo = list[idx];
     if (!videoEl) return;
-    // v22: dataset marca o pedido; o src entra quando o blob chega
-    // (antes o dataset era gravado e o src nunca era setado: fundo azul).
     if (videoEl.dataset.ayppaSrc === alvo && !videoEl.src && Date.now() - lastTry < 4000) return;
+    const token = ++cenaToken;
+    if (cenaTimer) { clearTimeout(cenaTimer); cenaTimer = null; }
     lastTry = Date.now();
     videoEl.dataset.ayppaSrc = alvo;
+    videoEl.dataset.ayppaCena = String(idx + 1) + "/" + list.length;
+    syncBars();
+    // Pre-carrega o conjunto inteiro: nenhuma cena espera download.
+    list.forEach((src) => loadBlob(src));
     loadBlob(alvo).then((url) => {
+      if (token !== cenaToken) return;
       if (!videoEl || !videoEl.isConnected) return;
-      if (videoEl.dataset.ayppaSrc !== alvo) return;
-      if (!url) { delete videoEl.dataset.ayppaSrc; return; }
+      if (!url) {
+        // Asset falhou: nao trava nem repete a cena velha; pula p/ proxima.
+        delete videoEl.dataset.ayppaSrc;
+        cenaTimer = setTimeout(() => avancar(token), 1200);
+        return;
+      }
       if (videoEl.src !== url) videoEl.src = url;
+      videoEl._ayppaToken = token; // ended desta cena usa este token
+      try { videoEl.currentTime = 0; } catch (_) {}
       if (!document.hidden) videoEl.play().catch(() => {});
-      // Pre-carrega o proximo do conjunto.
-      loadBlob(list[(idx + 1) % list.length]);
+      // Timer da cena: mesmo se o ended nao vier (ou vier cedo demais
+      // num decode estranho), a cena fica ~6s e avanca uma vez so.
+      cenaTimer = setTimeout(() => avancar(token), 6100);
     });
   }
   function apply() {
@@ -311,14 +355,15 @@
       video.setAttribute("muted", "");
       video.setAttribute("autoplay", ""); video.setAttribute("playsinline", "");
       video.setAttribute("aria-hidden", "true");
-      video.addEventListener("playing", () => { hero.dataset.ayppaHeroVideo = "maiorca"; });
+      video.addEventListener("playing", () => { hero.dataset.ayppaHeroVideo = "maiorca"; syncBars(); });
       // Fim dos 6s: proximo HERO do conjunto; depois do 3o, volta ao 1o.
-      video.addEventListener("ended", () => playIndex(idx + 1));
+      video.addEventListener("ended", () => avancar(video._ayppaToken));
       hero.appendChild(video);
     }
     videoEl = video; heroEl = hero;
+    syncBars();
     if (!video.dataset.ayppaSrc || !video.src) playIndex(idx);
-    else if (video.paused && !document.hidden && video.readyState > 2) video.play().catch(() => {});
+    else if (video.paused && !video.ended && !document.hidden && video.readyState > 2) video.play().catch(() => {});
   }
   // Expansao contida (ideia do dono): clicar no hero aumenta numa sobretela
   // so ate o fim da fileira de cards pequenos (.cv-discovery), cobrindo
