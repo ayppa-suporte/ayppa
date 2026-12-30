@@ -230,7 +230,7 @@
 <script defer src="/assets/villa-maiorca-correcao-v1.js?v=villa-maiorca-correcao-v2"></script>
 
 <script>
-// VITRINE_HERO_VIDEO v27: conjunto de 3 HERO 6s do empreendimento em carrossel
+// VITRINE_HERO_VIDEO v35: conjunto de 3 HERO 6s do empreendimento em carrossel
 // no hero principal, video limpo por baixo, texto neon no vidro por cima.
 // Fluxo do dono: cada empreendimento tem seu conjunto de 3 (3 primeiras fotos);
 // Gandin = 6 conjuntos. Hoje so Villa Maiorca tem videos: gira os 3 dela.
@@ -240,7 +240,7 @@
   "use strict";
   if (window.__AYPPA_VITRINE_HERO_VIDEO_V23__) return;
   window.__AYPPA_VITRINE_HERO_VIDEO_V23__ = 1;
-  document.documentElement.dataset.ayppaHeroVideo = "v27";
+  document.documentElement.dataset.ayppaHeroVideo = "v35";
   const FALLBACK = [{
     nome: "Villa Maiorca", base: "/assets/tour-hero-flyp/villa-maiorca/",
     hero: [["01-fachada","Fachada"],["02-aerea","Vista aérea"],["03-orla","Vista da orla"]]
@@ -389,7 +389,33 @@
 .cv-hero[data-ayppa-hero-video="maiorca"] .living-property [data-living-record-field="quote"] { order:3; }
 .cv-hero[data-ayppa-hero-video="maiorca"] .living-property [data-living-record-field="source"] { order:4; }
 .cv-hero[data-ayppa-hero-video="maiorca"] .living-property [data-living-developer] { color:#e8c766 !important; }
-.cv-hero[data-ayppa-hero-video="maiorca"] .living-copy, .cv-hero[data-ayppa-hero-video="maiorca"] .cv-hero-controls, .cv-hero[data-ayppa-hero-video="maiorca"] .cv-hero-footnote, .cv-hero[data-ayppa-hero-video="maiorca"] .cv-eyebrow, .cv-hero[data-ayppa-hero-video="maiorca"] .cv-hero-copy { z-index:6 !important; }`;
+.cv-hero[data-ayppa-hero-video="maiorca"] .living-copy, .cv-hero[data-ayppa-hero-video="maiorca"] .cv-hero-controls, .cv-hero[data-ayppa-hero-video="maiorca"] .cv-hero-footnote, .cv-hero[data-ayppa-hero-video="maiorca"] .cv-eyebrow, .cv-hero[data-ayppa-hero-video="maiorca"] .cv-hero-copy { z-index:6 !important; }
+/* v35 dono 29/12 22:42-22:44: botoes do hero menores, proporcionais
+   a tela/escrita e clicaveis; letreiros todos um embaixo do outro a
+   esquerda, sem valor do ladinho da Gandin, so tracinho dourado
+   entre CONSTRUTORA-GANDIN e entre VALOR-UNIDADE-valor. Mesma
+   proporcao no banner e na expansao, ocupando ate perto dos botoes. */
+.cv-home > .cv-entry-actions { gap:8px !important; }
+.cv-home > .cv-entry-actions > a, .cv-home > .cv-entry-actions > button { min-height:34px !important; height:34px !important; padding:6px 15px !important; font-size:11px !important; letter-spacing:.04em !important; gap:6px !important; border-radius:999px !important; white-space:nowrap !important; }
+.cv-home > .cv-entry-actions > a svg, .cv-home > .cv-entry-actions > button svg { width:14px !important; height:14px !important; flex:none !important; }
+.cv-hero[data-ayppa-hero-video="maiorca"] .living-property { display:flex !important; flex-direction:column !important; align-items:flex-start !important; gap:3px !important; }
+.cv-hero[data-ayppa-hero-video="maiorca"] .living-property [data-living-developer-group],
+.cv-hero[data-ayppa-hero-video="maiorca"] .living-property [data-living-record-field="quote"] { display:flex !important; align-items:baseline !important; gap:8px !important; flex-wrap:nowrap !important; }
+.cv-hero[data-ayppa-hero-video="maiorca"] .living-property [data-living-developer-group] dt,
+.cv-hero[data-ayppa-hero-video="maiorca"] .living-property [data-living-record-field="quote"] dt { display:inline-flex !important; align-items:baseline !important; gap:8px !important; margin:0 !important; white-space:nowrap !important; }
+.cv-hero[data-ayppa-hero-video="maiorca"] .living-property [data-living-developer-group] dt::after,
+.cv-hero[data-ayppa-hero-video="maiorca"] .living-property [data-living-record-field="quote"] dt::after { content:"—" !important; color:#e8c766 !important; font-weight:400 !important; text-shadow:0 0 6px rgba(232,199,102,.75) !important; }
+.cv-hero[data-ayppa-hero-video="maiorca"] .living-property [data-living-developer-group] dd,
+.cv-hero[data-ayppa-hero-video="maiorca"] .living-property [data-living-record-field="quote"] dd { margin:0 !important; white-space:nowrap !important; }
+/* Expansao: letra proporcional a imagem (nao desproporcional),
+   copy ocupando a altura ate perto dos botoes embaixo. */
+#ayppa-hero-expand .living-copy { top:50px !important; bottom:62px !important; justify-content:space-between !important; }
+#ayppa-hero-expand .living-heading { font-size:clamp(26px,4.6vh,40px) !important; }
+#ayppa-hero-expand .living-emphasis, #ayppa-hero-expand .living-tagline { font-size:clamp(16px,3vh,24px) !important; }
+#ayppa-hero-expand .living-description { font-size:clamp(12px,1.9vh,15px) !important; }
+#ayppa-hero-expand .living-property dd { font-size:clamp(13px,2.1vh,17px) !important; }
+#ayppa-hero-expand .ayppa-expand-actions { bottom:14px !important; max-height:40px !important; }
+`;
     document.head.appendChild(s);
   }
   function loadBlob(src) {
