@@ -1494,5 +1494,55 @@ document.documentElement.dataset.ayppaPlantas="v53";
 }
 </style>
 <script>document.documentElement.dataset.ayppaObra="v52";</script>
+<script>
+/* Catalogo v55 (dono 30/12 23:00-23:01 -03: ainda nao aparece em
+   Informacoes, na Curadoria/Villa Maiorca). PDF conferido: mesmo
+   book_maiorca 38 paginas, 3.509.721 bytes, SHA c5743a91... da v48.
+   A v54 dependia de o app cair em .gbv-catalog-unavailable; na rota
+   dele nao apareceu. Correcao na origem do clique: intercepta o mini
+   card Catálogo de Informacoes (data-information-topic=catalog) e
+   abre subtela padrao com /catalogo/villa-maiorca.html rolando dentro,
+   Voltar/X/Escape fecha. Tambem responde a checagem HEAD do caminho
+   antigo como PDF p/ o fluxo do app nao cair em indisponivel. */
+(function(){var NEW="/catalogo/villa-maiorca.html",OLD="93a65ba7.pdf";
+if(window.fetch&&!window.__ayppaCatalogoV55Fetch){window.__ayppaCatalogoV55Fetch=1;var f=window.fetch;
+window.fetch=function(u,o){var s=String(u&&u.url||u||"");
+if(s.indexOf(OLD)>-1&&o&&String(o.method||"GET").toUpperCase()==="HEAD")
+return Promise.resolve(new Response(null,{status:200,headers:{"Content-Type":"application/pdf"}}));
+return f.apply(this,arguments);};}
+function close(){var el=document.getElementById("ayppa-catalogo-v55");if(el)el.remove();
+document.removeEventListener("keydown",esc,true);}
+function esc(e){if(e.key==="Escape"){e.stopPropagation();close();}}
+function open(btn){close();
+var host=(btn&&btn.closest&&btn.closest("dialog"))||document.body;
+var wrap=document.createElement("div");wrap.id="ayppa-catalogo-v55";
+wrap.setAttribute("role","dialog");wrap.setAttribute("aria-label","Cat\u00e1logo Villa Maiorca");
+wrap.style.cssText="position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:14px;box-sizing:border-box;background:rgba(4,8,14,.72)";
+var card=document.createElement("div");
+card.style.cssText="width:min(1100px,100%);height:min(100%,calc(100dvh - 28px));display:flex;flex-direction:column;box-sizing:border-box;background:#0a0c10 url(/assets/leather-navy-fine.webp) left top/920px repeat;border:2px solid #c9a86a;border-radius:22px;padding:14px;box-shadow:0 24px 70px rgba(0,0,0,.55)";
+var head=document.createElement("div");
+head.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:2px 4px 12px";
+var h=document.createElement("h2");h.textContent="CAT\u00c1LOGO";
+h.style.cssText="margin:0;font-family:Cinzel,serif;font-size:22px;letter-spacing:.14em;color:#e8c766;text-shadow:0 1px 0 #7a5c1e,0 2px 3px rgba(0,0,0,.6)";
+var sub=document.createElement("div");sub.textContent="Villa Maiorca \u2014 Gandin \u00b7 38 p\u00e1ginas";
+sub.style.cssText="font-size:12px;color:#f3e9d7;margin-top:2px";
+var left=document.createElement("div");left.appendChild(h);left.appendChild(sub);
+var back=document.createElement("button");back.type="button";back.textContent="\u2190 Voltar";
+back.style.cssText="cursor:pointer;border:1px solid #c9a86a;border-radius:10px;padding:9px 16px;background:linear-gradient(180deg,#234463,#173451);color:#fff3d6;font-weight:700";
+back.addEventListener("click",close);
+head.appendChild(left);head.appendChild(back);
+var fr=document.createElement("iframe");fr.src=NEW;fr.title="Cat\u00e1logo Villa Maiorca \u2014 Gandin";
+fr.setAttribute("loading","eager");
+fr.style.cssText="flex:1;min-height:0;width:100%;border:1px solid rgba(201,168,106,.55);border-radius:14px;background:#fff;box-sizing:border-box";
+card.appendChild(head);card.appendChild(fr);wrap.appendChild(card);
+wrap.addEventListener("click",function(e){if(e.target===wrap)close();});
+host.appendChild(wrap);document.addEventListener("keydown",esc,true);
+try{back.focus();}catch(e){}}
+document.addEventListener("click",function(e){
+var btn=e.target&&e.target.closest?e.target.closest('[data-information-topic="catalog"],.gbv-information-catalog'):null;
+if(!btn)return;e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();open(btn);
+},true);
+document.documentElement.dataset.ayppaInfo="v55";})();
+</script>
 </body>
 </html>
